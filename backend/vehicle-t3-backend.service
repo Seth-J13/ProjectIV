@@ -9,7 +9,7 @@ After=network.target
 [Service]
 Type=simple
 User=ubuntu
-WorkingDirectory=/home/ubuntu/nodeapps/2026/project4/t3
+WorkingDirectory=/home/ubuntu/nodeapps/2026/project4/t3/
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 RestartSec=5
