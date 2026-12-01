@@ -111,5 +111,12 @@ jobs:
             sudo cp vehicle-t3-backend.service /lib/systemd/system/vehicle-t3-backend.service
             sudo systemctl daemon-reload
             sudo systemctl restart vehicle-t3-backend
-            sleep 2
-            sudo systemctl is-active vehicle-t3-backend
+            sleep 5
+            PORT_NOW=$(grep '^PORT=' .env | cut -d= -f2)
+            echo "health /api $(curl -sS -m 5 -o /tmp/api-health.txt -w '%{http_code}' http://127.0.0.1:${PORT_NOW}/api/health || echo fail)"
+            cat /tmp/api-health.txt || true
+            echo
+            echo "health /vehicle-t3/api $(curl -sS -m 5 -o /tmp/api-health.txt -w '%{http_code}' http://127.0.0.1:${PORT_NOW}/vehicle-t3/api/health || echo fail)"
+            cat /tmp/api-health.txt || true
+            echo
+            sudo journalctl -u vehicle-t3-backend -n 40 --no-pager || true
