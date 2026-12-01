@@ -107,32 +107,6 @@ jobs:
           command: |
             cd ${{ secrets.BACKEND_DEPLOY_TARGET }}
             npm install --omit=dev
-            node --input-type=module << 'EOF'
-            import fs from "fs";
-            import mysql from "mysql2/promise";
-            const env = Object.fromEntries(
-              fs.readFileSync(".env", "utf8").split(/\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#") && line.includes("=")).map((line) => {
-                const index = line.indexOf("=");
-                let value = line.slice(index + 1).trim();
-                if ((value.startsWith("\"") && value.endsWith("\"")) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
-                return [line.slice(0, index).trim(), value];
-              })
-            );
-            const conn = await mysql.createConnection({
-              host: env.DB_HOST,
-              user: env.DB_USER,
-              password: env.DB_PW,
-              database: env.DB_NAME,
-            });
-            const email = "hudson.leonard@eagles.oc.edu";
-            const [before] = await conn.execute("SELECT id, email, role FROM users WHERE LOWER(email) = LOWER(?)", [email]);
-            console.log("before", JSON.stringify(before));
-            const [result] = await conn.execute("UPDATE users SET role = ? WHERE LOWER(email) = LOWER(?)", ["admin", email]);
-            const [after] = await conn.execute("SELECT id, email, role FROM users WHERE LOWER(email) = LOWER(?)", [email]);
-            console.log("affected", result.affectedRows);
-            console.log("after", JSON.stringify(after));
-            await conn.end();
-            EOF
             sudo systemctl stop vehicle-t3-backend || true
             sudo cp vehicle-t3-backend.service /lib/systemd/system/vehicle-t3-backend.service
             sudo systemctl daemon-reload
