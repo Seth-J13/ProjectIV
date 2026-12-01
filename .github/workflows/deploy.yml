@@ -119,4 +119,9 @@ jobs:
             echo "health /vehicle-t3/api $(curl -sS -m 5 -o /tmp/api-health.txt -w '%{http_code}' http://127.0.0.1:${PORT_NOW}/vehicle-t3/api/health || echo fail)"
             cat /tmp/api-health.txt || true
             echo
-            sudo journalctl -u vehicle-t3-backend -n 40 --no-pager || true
+            sudo sed -i -E "s#(ProxyPass[[:space:]]+/vehicle-t3[[:space:]]+)https?://[^/]+#\1http://127.0.0.1:${PORT_NOW}#" /etc/apache2/sites-enabled/000-default.conf /etc/apache2/sites-enabled/000-default-le-ssl.conf
+            sudo apache2ctl configtest
+            sudo systemctl reload apache2
+            echo "public health $(curl -sS -m 5 -o /tmp/api-health.txt -w '%{http_code}' https://project4.eaglesoftwareteam.com/vehicle-t3/api/health || echo fail)"
+            cat /tmp/api-health.txt || true
+            echo
