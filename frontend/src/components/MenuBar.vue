@@ -50,6 +50,9 @@ async function logout() {
     <v-btn variant="text" type="button" @click="router.push({ name: 'landing' })">
       Landing
     </v-btn>
+    <v-btn variant="text" type="button" @click="router.push({ name: 'requests' })">
+      Requests
+    </v-btn>
     <v-btn
       v-if="user?.role === 'admin'"
       variant="text"

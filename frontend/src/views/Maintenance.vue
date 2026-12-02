@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import Utils from "../config/utils.js";
 import maintenanceServices from "../services/maintenanceServices.js";
+import vehicleLogServices from "../services/vehicleLogServices.js";
 import NotesList from "../components/NotesList.vue";
 import VehicleLogs from "./VehicleLogs.vue";
 
@@ -24,6 +25,33 @@ const requests = ref([]);
 function maintenanceNoteFilter(item) {
   const ids = requests.value.map((request) => Number(request.request_id));
   return item?.maintenance_request === true && ids.includes(Number(item.request_id));
+}
+
+function sameId(left, right) {
+  return left != null && right !== "" && Number(left) === Number(right);
+}
+
+function canCompleteNote(note) {
+  const user = Utils.getStore("user");
+  if (user?.role === "admin") {
+    return true;
+  }
+  if (user?.role !== "maintenance") {
+    return false;
+  }
+
+  const userId = user.userId ?? user.id;
+  if (sameId(note?.created_by, userId)) {
+    return true;
+  }
+
+  const request = requests.value.find((row) => sameId(row.request_id ?? row.requestId, note?.request_id));
+  const type = request?.requestType ?? request?.request_type;
+  if (!request || (type && type !== "maintenance")) {
+    return false;
+  }
+
+  return sameId(request.requester_id ?? request.requesterId, userId) || sameId(request.driverId ?? request.driver_id, userId);
 }
 const notes = ref([]);
 const maintenanceNotes = ref(null);
@@ -268,11 +296,11 @@ async function confirmComplete() {
   saving.value = true;
 
   try {
-    await maintenanceServices.createVehicleServiceLog({
-      vehicle_id: props.vin,
-      date: today(),
-      type: "maintenance",
-      value: note.subject,
+    await vehicleLogServices.createLog({
+      serviceDate: today(),
+      vin: props.vin,
+      description: note.description || note.text,
+      completed: true,
     });
     await maintenanceServices.deleteNote(note.note_id);
     cancelComplete();
@@ -1166,6 +1194,7 @@ async function removeFuel(fuel) {
                   @click.stop="openNote('edit', note)"
                 />
                 <v-btn
+                  v-if="canCompleteNote(note)"
                   icon="mdi-delete"
                   size="small"
                   variant="text"
@@ -1188,6 +1217,7 @@ async function removeFuel(fuel) {
       :show-create="false"
       :maintenance-request="true"
       :vehicle-id="vin"
+      :requests="requests"
       :filter="maintenanceNoteFilter"
     />
   </v-container>

@@ -125,6 +125,7 @@ async function mountList(props = {}) {
       userId: null,
       scope: "request",
       filter: null,
+      requests: [],
       ...props,
     }),
     template: `
@@ -136,6 +137,7 @@ async function mountList(props = {}) {
           :maintenance-request="maintenanceRequest"
           :user-id="userId"
           :scope="scope"
+          :requests="requests"
           :filter="filter"
         />
       </div>
@@ -417,7 +419,7 @@ describe("Feature 9 — Note CRUD", () => {
       apiClient.get
         .mockResolvedValueOnce({
           status: 200,
-          data: [note(8, { maintenance_request: true, text: "Pads are worn" })],
+          data: [note(8, { maintenance_request: true, text: "Pads are worn", created_by: 1 })],
         })
         .mockResolvedValue({ status: 200, data: [note(9, { maintenance_request: true, text: "Next service note" })] });
       await mountList({
@@ -436,7 +438,55 @@ describe("Feature 9 — Note CRUD", () => {
       expect(pageText()).not.toContain("Pads are worn");
       expect(pageText()).toContain("Next service note");
       expect(pageText()).toContain("Vehicle Maintenance Notes");
-      expect(JSON.stringify(apiClient.post.mock.calls)).toContain("Pads are worn");
+      expect(calledUrl(apiClient.post.mock.calls[0])).toMatch(/\/vehicle-logs$/);
+      expect(apiClient.post.mock.calls[0][1]).toEqual(
+        expect.objectContaining({
+          description: "Pads are worn",
+          completed: true,
+        }),
+      );
+    });
+
+    it("Maintenance cannot delete a note on a request they are not working on", async () => {
+      signIn("maintenance", 3);
+      apiClient.get.mockResolvedValue({
+        status: 200,
+        data: [
+          note(8, {
+            maintenance_request: true,
+            created_by: 10,
+            request_id: 6,
+            text: "Someone else's job",
+          }),
+        ],
+      });
+      await mountList({
+        mode: "embed",
+        title: "Vehicle Maintenance Notes",
+        maintenanceRequest: true,
+        scope: "maintenance",
+        requests: [{ request_id: 6, requestType: "maintenance", requester_id: 2, driverId: 9 }],
+      });
+
+      expect(pageText()).toContain("Someone else's job");
+      expect(document.querySelector('[aria-label="Delete"]')).toBeNull();
+    });
+
+    it("Maintenance can delete a note when assigned to the request", async () => {
+      signIn("maintenance", 3);
+      apiClient.get.mockResolvedValue({
+        status: 200,
+        data: [note(8, { maintenance_request: true, created_by: 10, request_id: 6, text: "Assigned work" })],
+      });
+      await mountList({
+        mode: "embed",
+        title: "Vehicle Maintenance Notes",
+        maintenanceRequest: true,
+        scope: "maintenance",
+        requests: [{ request_id: 6, requestType: "maintenance", requester_id: 2, driverId: 3 }],
+      });
+
+      expect(document.querySelector('[aria-label="Delete"]')).toBeTruthy();
     });
   });
 
