@@ -216,6 +216,80 @@ function closeNote() {
   clearModalAlert();
 }
 
+function requestIdOf(request) {
+  const id = request?.request_id ?? request?.requestId;
+  return id == null || id === "" ? null : id;
+}
+
+function dayNumber(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? "").trim());
+  if (!match) {
+    return null;
+  }
+  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+function rangeDistance(request, todayMs) {
+  const start = dayNumber(request.startDate);
+  const end = dayNumber(request.endDate);
+  if (start == null && end == null) {
+    return null;
+  }
+  if (end == null) {
+    return todayMs < start ? start - todayMs : 0;
+  }
+  if (start == null) {
+    return todayMs > end ? todayMs - end : 0;
+  }
+  const from = Math.min(start, end);
+  const to = Math.max(start, end);
+  if (todayMs < from) {
+    return from - todayMs;
+  }
+  if (todayMs > to) {
+    return todayMs - to;
+  }
+  return 0;
+}
+
+function noteRequestId() {
+  const rows = requests.value.filter((row) => requestIdOf(row) != null);
+  const active = rows.filter((row) => row.currentlyActive === true || row.currentlyActive === 1);
+  const todayMs = dayNumber(today());
+
+  if (active.length) {
+    return requestIdOf(
+      [...active].sort((a, b) => {
+        const aStart = dayNumber(a.startDate);
+        const bStart = dayNumber(b.startDate);
+        const aDist = aStart == null ? Number.POSITIVE_INFINITY : Math.abs(todayMs - aStart);
+        const bDist = bStart == null ? Number.POSITIVE_INFINITY : Math.abs(todayMs - bStart);
+        if (aDist !== bDist) {
+          return aDist - bDist;
+        }
+        return Number(requestIdOf(a)) - Number(requestIdOf(b));
+      })[0]
+    );
+  }
+
+  let best = null;
+  let bestDistance = null;
+  for (const row of rows) {
+    const distance = rangeDistance(row, todayMs);
+    if (distance == null) {
+      continue;
+    }
+    const closer = best == null || distance < bestDistance;
+    const tie = best != null && distance === bestDistance && Number(requestIdOf(row)) < Number(requestIdOf(best));
+    if (closer || tie) {
+      best = row;
+      bestDistance = distance;
+    }
+  }
+
+  return best ? requestIdOf(best) : requestIdOf(rows[0]);
+}
+
 function noteErrors() {
   const errors = [];
   if (isBlank(noteForm.value.subject)) errors.push("Subject is required.");
@@ -236,6 +310,13 @@ async function submitNote() {
   const isEdit = noteMode.value === "edit";
   const subject = noteForm.value.subject.trim();
   const description = noteForm.value.description.trim();
+  const requestId = isEdit ? null : noteRequestId();
+
+  if (!isEdit && requestId == null) {
+    showAlert("modal", "error", "No request is available for this vehicle.");
+    return;
+  }
+
   saving.value = true;
 
   try {
@@ -248,7 +329,7 @@ async function submitNote() {
     } else {
       const user = Utils.getStore("user");
       await maintenanceServices.createNote({
-        request_id: requests.value[0]?.request_id,
+        request_id: requestId,
         subject,
         description,
         text: description,
@@ -1090,17 +1171,6 @@ async function removeFuel(fuel) {
     <v-row align="center" class="mb-4">
       <v-col>
         <h1 class="text-h4">Maintenance Management</h1>
-      </v-col>
-      <v-col cols="auto">
-        <v-btn
-          color="primary"
-          variant="elevated"
-          class="oc-cta"
-          type="button"
-          @click="maintenanceNotes?.openAdd()"
-        >
-          + New Note
-        </v-btn>
       </v-col>
     </v-row>
 
