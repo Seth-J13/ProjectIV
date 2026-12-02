@@ -88,7 +88,7 @@ function calledUrl(call) {
 
 function notesBatchUrl(url) {
   const parsed = new URL(url, "http://localhost");
-  return parsed.pathname === "/vehicle-t3/notes" || parsed.pathname === "/vehicle-t3/notes/";
+  return parsed.pathname === "/notes" || parsed.pathname === "/notes/";
 }
 
 function offsetOf(url) {
@@ -210,7 +210,7 @@ describe("Feature 9 — Note CRUD", () => {
       expect(pageText()).toContain("#1");
       expect(pageText()).toContain("R: 6");
       expect(pageText()).toContain("this is not a mainte...");
-      expect(calledUrl(apiClient.get.mock.calls.at(-1))).toMatch(/\/vehicle-t3\/notes\/request\/6$/);
+      expect(calledUrl(apiClient.get.mock.calls.at(-1))).toMatch(/\/notes\/request\/6$/);
     });
 
     it("clears draft notes on the form after the request is saved", async () => {
@@ -403,7 +403,7 @@ describe("Feature 9 — Note CRUD", () => {
       await flushPromises();
 
       expect(apiClient.delete).toHaveBeenCalled();
-      expect(calledUrl(apiClient.delete.mock.calls[0])).toMatch(/\/vehicle-t3\/notes\/note\/1$/);
+      expect(calledUrl(apiClient.delete.mock.calls[0])).toMatch(/\/notes\/note\/1$/);
       expect(pageText()).not.toContain("Going away");
       expect(pageText()).toContain("Next loaded note");
       expect(apiClient.get.mock.calls.length).toBeGreaterThan(getsBeforeDelete);
@@ -432,7 +432,7 @@ describe("Feature 9 — Note CRUD", () => {
       buttonByText("Delete").click();
       await flushPromises();
 
-      expect(calledUrl(apiClient.delete.mock.calls[0])).toMatch(/\/vehicle-t3\/notes\/note\/8$/);
+      expect(calledUrl(apiClient.delete.mock.calls[0])).toMatch(/\/notes\/note\/8$/);
       expect(pageText()).not.toContain("Pads are worn");
       expect(pageText()).toContain("Next service note");
       expect(pageText()).toContain("Vehicle Maintenance Notes");
@@ -612,7 +612,7 @@ describe("Feature 9 — Note CRUD", () => {
       await flushPromises();
 
       const [url, payload] = apiClient.put.mock.calls[0];
-      expect(calledUrl([url])).toMatch(/\/vehicle-t3\/notes\/note\/3$/);
+      expect(calledUrl([url])).toMatch(/\/notes\/note\/3$/);
       expect(noteBody(payload)).toEqual(
         expect.objectContaining({
           reason: "Brake noise",
@@ -661,7 +661,7 @@ describe("Feature 9 — Note CRUD", () => {
       });
       await mountList({ mode: "embed", scope: "contributor", userId: 15, title: "Notes", requestId: null });
 
-      expect(calledUrl(apiClient.get.mock.calls.at(-1))).toMatch(/\/vehicle-t3\/notes\/user\/15$/);
+      expect(calledUrl(apiClient.get.mock.calls.at(-1))).toMatch(/\/notes\/user\/15$/);
       expect(pageText()).toContain("Contributed by this user");
     });
 

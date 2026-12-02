@@ -42,7 +42,7 @@ async function load() {
   loading.value = true;
 
   try {
-    const response = await apiClient.get(`/vehicle-t3/${props.type}image/${props.type}/${props.parentId}`);
+    const response = await apiClient.get(`/${props.type}-images/${props.type}/${props.parentId}`);
     items.value = Array.isArray(response?.data) ? response.data : [];
   } catch {
     items.value = [];
@@ -59,7 +59,7 @@ async function remove(item) {
     return;
   }
 
-  await apiClient.delete(`/vehicle-t3/${props.type}image/${item.id}`);
+  await apiClient.delete(`/${props.type}-images/${item.id}`);
   await load();
 }
 

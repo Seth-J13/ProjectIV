@@ -64,15 +64,15 @@ async function authHeader(role) {
 }
 
 function collectionPath(type) {
-  return `/vehicle-t3/${type}image/`;
+  return `/api/${type}-images/`;
 }
 
 function imagePath(type, id) {
-  return `/vehicle-t3/${type}image/${id}`;
+  return `/api/${type}-images/${id}`;
 }
 
 function parentPath(type, parentId) {
-  return `/vehicle-t3/${type}image/${type}/${parentId}`;
+  return `/api/${type}-images/${type}/${parentId}`;
 }
 
 function createdId(response) {
@@ -160,7 +160,7 @@ function postImage(type, auth, { parentId, bytes, filename = "test image 1.png",
 }
 
 async function createNote(auth, { maintenanceRequest, text }) {
-  const response = await request(app).post("/vehicle-t3/notes/").set(auth).send({
+  const response = await request(app).post("/api/notes/").set(auth).send({
     reason: "image coverage",
     maintenance_request: maintenanceRequest,
     request_id: nextId(),

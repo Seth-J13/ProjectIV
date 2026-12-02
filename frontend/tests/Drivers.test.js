@@ -204,7 +204,7 @@ describe("Feature 7 — Driver Crud", () => {
 
       expect(apiClient.post).toHaveBeenCalled();
       const [url, body] = apiClient.post.mock.calls[0];
-      expect(String(url)).toContain("vehicle-t3");
+      expect(String(url)).toContain("drivers");
       expect(body).toMatchObject({
         license_status: "active",
         license_exp_date: "2026-05-01",
@@ -346,7 +346,7 @@ describe("Feature 7 — Driver Crud", () => {
 
       expect(apiClient.put).toHaveBeenCalled();
       const [url, body] = apiClient.put.mock.calls[0];
-      expect(String(url)).toContain("vehicle-t3/1");
+      expect(String(url)).toContain("drivers/1");
       expect(body.license_status).toBe("active");
       expect(pageText()).toContain("Active");
       expect(rowForDriver(1).textContent).not.toContain("Suspended");
@@ -373,7 +373,7 @@ describe("Feature 7 — Driver Crud", () => {
       await flushPromises();
 
       expect(apiClient.delete).toHaveBeenCalled();
-      expect(String(apiClient.delete.mock.calls[0][0])).toContain("vehicle-t3/1");
+      expect(String(apiClient.delete.mock.calls[0][0])).toContain("drivers/1");
       expect(rowForDriver(1)).toBeUndefined();
     });
   });

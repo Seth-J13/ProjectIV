@@ -136,11 +136,11 @@ async function loadMore() {
     let response;
 
     if (props.scope === "request" && props.requestId != null) {
-      response = await apiClient.get(`/vehicle-t3/notes/request/${props.requestId}`);
+      response = await apiClient.get(`/notes/request/${props.requestId}`);
     } else if (props.scope === "contributor" && props.userId != null) {
-      response = await apiClient.get(`/vehicle-t3/notes/user/${props.userId}`);
+      response = await apiClient.get(`/notes/user/${props.userId}`);
     } else {
-      response = await apiClient.get(`/vehicle-t3/notes?offset=${offset.value}`);
+      response = await apiClient.get(`/notes?offset=${offset.value}`);
     }
 
     const data = Array.isArray(response.data) ? response.data : [];
@@ -250,7 +250,7 @@ async function confirmDelete() {
   }
 
   if (props.scope === "maintenance") {
-    await apiClient.post("/vehicle-t3/vehicle-service-logs/", {
+    await apiClient.post("/vehicle-service-logs/", {
       vehicle_id: props.vehicleId || "",
       date: today(),
       type: "maintenance",
@@ -258,7 +258,7 @@ async function confirmDelete() {
     });
   }
 
-  await apiClient.delete(`/vehicle-t3/notes/note/${target.id}`);
+  await apiClient.delete(`/notes/note/${target.id}`);
   await reload();
 }
 
