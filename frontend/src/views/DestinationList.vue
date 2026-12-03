@@ -283,7 +283,7 @@ onUnmounted(() => {
       No destinations yet. Add a destination to view its details.
     </v-alert>
 
-    <v-table v-if="destinations.length">
+    <v-table>
       <thead>
         <tr>
           <th @click="toggleSort('dest_name')">Name</th>
@@ -355,8 +355,8 @@ onUnmounted(() => {
       <v-card ref="deleteCard">
         <v-card-title>Delete Destination</v-card-title>
         <v-card-actions>
-          <v-btn @click="closeDelete">Cancel</v-btn>
-          <v-btn class="oc-cta" :loading="deleting" @click="confirmDelete">Delete</v-btn>
+          <v-btn color="primary" variant="text" class="oc-cta" type="button" @click="closeDelete">Cancel</v-btn>
+          <v-btn color="primary" variant="elevated" class="oc-cta" type="button" :loading="deleting" @click="confirmDelete">Delete</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
