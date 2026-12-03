@@ -854,13 +854,14 @@ onMounted(() => {
             <v-col cols="12">
               <v-btn-toggle
                 v-model="form.vehicle_kind"
+                class="vehicle-kind-toggle"
                 mandatory
                 color="primary"
                 density="comfortable"
-                divided
+                variant="outlined"
               >
-                <v-btn value="car" type="button">Car</v-btn>
-                <v-btn value="equipment" type="button">Utility Vehicles</v-btn>
+                <v-btn value="car" type="button" rounded="lg">Car</v-btn>
+                <v-btn value="equipment" type="button" rounded="lg">Utility Vehicles</v-btn>
               </v-btn-toggle>
               <p class="text-caption text-medium-emphasis mt-2 mb-0">
                 License plate and tag expiration may be left blank for utility vehicles.
@@ -1120,6 +1121,27 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.vehicle-kind-toggle {
+  gap: 8px;
+}
+
+.vehicle-kind-toggle :deep(.v-btn) {
+  border: 3px solid rgb(var(--v-theme-primary)) !important;
+  background-color:rgba(0, 0, 0, 0) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  opacity: 1;
+}
+
+.vehicle-kind-toggle :deep(.v-btn .v-btn__overlay),
+.vehicle-kind-toggle :deep(.v-btn .v-btn__underlay) {
+  opacity: 0;
+}
+
+.vehicle-kind-toggle :deep(.v-btn.v-btn--active) {
+  background-color: rgb(var(--v-theme-primary)) !important;
+  color: rgb(var(--v-theme-on-primary)) !important;
+}
+
 .form-images {
   display: flex;
   gap: 16px;
