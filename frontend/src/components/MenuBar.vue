@@ -94,6 +94,15 @@ async function logout() {
     >
       Areas
     </v-btn>
+
+    <v-btn
+      v-if="['admin', 'maintenance'].includes(user?.role)"
+      variant="text"
+      type="button"
+      @click="router.push({ name: 'areas' })"
+    >
+      Areas
+    </v-btn>
     <v-spacer />
     <v-menu>
       <template #activator="{ props }">
