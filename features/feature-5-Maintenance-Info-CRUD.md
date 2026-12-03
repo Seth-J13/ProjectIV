@@ -308,20 +308,20 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 **Modals**
 
 - **`View` / `Add` / `Edit` maintenance notes**
-  - `View`: Shows non-editable `subject`, `description`, and `Close` button for the maintenance note
-  - `Add`: Shows blank editable `subject`, `description`, `Add` button, and `Cancel` button
+  - `View`: Shows non-editable `subject`, `description`, and `close` button for the maintenance note
+  - `Add`: Shows blank editable `subject`, `description`, `add` button, and `cancel` button
   - `Description`: Just below the description text box is a available character ammount
-  - `Edit`: Shows filled out editable fields with the current note's `subject`, `description`, `Update` button, and `Cancel` button
+  - `Edit`: Shows filled out editable fields with the current note's `subject`, `description`, `update` button, and `cancel` button
 - **Update Mileage**
   - Non-editable field showing the current mileage
   - Editable field only allowing integers
-  - `Cancel` button
-  - `Confirm` button
+  - `cancel` button
+  - `update` button
 - **Complete Note**
   - Header: `Complete`
   - Text: `Confirm Completion?`
-  - `Cancel` button
-  - `Confirm` button
+  - `cancel` button
+  - `confirm` button
 - **`Edit` Maintenance Info**
   - `Year`: Drop down with values from 1900 to present year
   - `Make`: Combobox (Values should show all distinct `makes` in system or add a new make)
@@ -331,8 +331,8 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
   - `Recommended Tire PSI`: Stepper input
   - `Oil Viscosity`: Text field
   - `Tire Type`: Text field
-  - `Cancel` button
-  - `Update` button
+  - `cancel` button
+  - `update` button
 - **`View` Fuel Management**
   - Header: `Fuel Management`
   - Table:
@@ -343,11 +343,8 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
   - `Add New Fuel` button
 - **`Add` / `Edit` Fuel Management**
   - Fuel Text Field
-  - `Cancel` button
-  - `Add` / `Update` button
-- **Confirm Create New Maintenance Info / Fuel Type**
-  - `Cancel` button
-  - `Confirm` button
+  - `cancel` button
+  - `add` / `update` button
 
 - **`</v-alert>`s**
   - **Should not** permenantly stay on page

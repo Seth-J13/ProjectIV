@@ -7,18 +7,13 @@ export default (sequelize, Sequelize) => {
         primaryKey: true,
         allowNull: false,
       },
-      vehicle_kind: {
-        type: Sequelize.ENUM("car", "equipment"),
-        allowNull: false,
-        defaultValue: "car",
-      },
       make: {
         type: Sequelize.STRING(30),
-        allowNull: true,
+        allowNull: false,
       },
       model: {
         type: Sequelize.STRING(65),
-        allowNull: true,
+        allowNull: false,
       },
       year: {
         type: Sequelize.INTEGER,
@@ -39,7 +34,7 @@ export default (sequelize, Sequelize) => {
       },
       tag_exp_month: {
         type: Sequelize.DATEONLY,
-        allowNull: true,
+        allowNull: false,
       },
       area_id: {
         type: Sequelize.INTEGER,
