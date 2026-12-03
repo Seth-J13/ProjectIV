@@ -298,7 +298,7 @@ onMounted(() => {
       </v-col>
       <v-col cols="auto">
         <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="openCreate">
-          + New driver
+          Add Driver
         </v-btn>
       </v-col>
     </v-row>
@@ -356,7 +356,9 @@ onMounted(() => {
 
     <v-dialog v-model="createOpen" max-width="520">
       <v-card v-if="createOpen" class="pa-4">
-        <v-card-title>New driver</v-card-title>
+        <v-card-item>
+          <v-card-title>Add Driver</v-card-title>
+        </v-card-item>
         <v-combobox
           v-model="form.driver_id"
           :items="userOptions"
@@ -406,15 +408,28 @@ onMounted(() => {
           {{ createError }}
         </v-alert>
         <v-card-actions>
-          <v-btn class="oc-cta" color="primary" @click="createDriver">Create</v-btn>
-          <v-btn variant="text" @click="createOpen = false">Cancel</v-btn>
+          <v-spacer />
+          <v-btn color="secondary" variant="text" type="button" @click="createOpen = false">
+            Cancel
+          </v-btn>
+          <v-btn
+            color="primary"
+            variant="elevated"
+            class="oc-cta"
+            type="button"
+            @click="createDriver"
+          >
+            Add
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
 
     <v-dialog v-model="editOpen" max-width="520">
       <v-card v-if="editOpen" class="pa-4">
-        <v-card-title>Edit driver</v-card-title>
+        <v-card-item>
+          <v-card-title>Edit Driver</v-card-title>
+        </v-card-item>
         <v-text-field v-model="editForm.name" label="Driver name" :error-messages="editErrors.name" />
         <v-select
           v-model="editForm.license_status"
@@ -435,8 +450,19 @@ onMounted(() => {
           :error-messages="editErrors.availability"
         />
         <v-card-actions>
-          <v-btn class="oc-cta" color="primary" @click="saveDriver">Save</v-btn>
-          <v-btn variant="text" @click="editOpen = false">Cancel</v-btn>
+          <v-spacer />
+          <v-btn color="secondary" variant="text" type="button" @click="editOpen = false">
+            Cancel
+          </v-btn>
+          <v-btn
+            color="primary"
+            variant="elevated"
+            class="oc-cta"
+            type="button"
+            @click="saveDriver"
+          >
+            Update Driver
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
