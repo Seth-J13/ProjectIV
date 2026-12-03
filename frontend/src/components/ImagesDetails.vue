@@ -118,11 +118,11 @@ watch(
             v-if="deletable()"
             type="button"
             class="thumb-x"
-            aria-label="X"
+            aria-label="Delete"
             style="filter: invert(1)"
             @click.stop="remove(item)"
           >
-            X
+            <v-icon icon="mdi-delete" size="18" />
           </button>
         </div>
         <span class="thumb-date">{{ item.date }}</span>
