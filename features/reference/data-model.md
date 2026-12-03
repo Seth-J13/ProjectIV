@@ -46,9 +46,9 @@ Update this file when a feature that defines schema merges to `dev`.
 | Field                 | Type          | Rules                                                                                         |
 | --------------------- | ------------- | --------------------------------------------------------------------------------------------- |
 | `vin`                 | STRING(17) PK | Primary Key; 17 digits (0-9). Stored as string so leading zeros and full width are preserved. |
-| `vehicle_kind`        | ENUM          | Required; `car` (default) or `equipment`                                                      |
-| `make`                | VARCHAR(30)   | Required for `car`; nullable for `equipment`                                                  |
-| `model`               | VARCHAR(65)   | Required for `car`; nullable for `equipment`                                                  |
+| `vehicle_kind`        | ENUM          | Required; `car` (default) or `equipment` (form label: Utility Vehicles)                       |
+| `make`                | VARCHAR(30)   | Required on create and update for both kinds. Column stays nullable so existing blank equipment rows still load. |
+| `model`               | VARCHAR(65)   | Required on create and update for both kinds. Column stays nullable so existing blank equipment rows still load. |
 | `year`                | INTEGER       | Required                                                                                      |
 | `purchased_date`      | DATE          | Required; Cannot be in the future                                                             |
 | `color`               | VARCHAR(20)   | NULLABLE;                                                                                     |

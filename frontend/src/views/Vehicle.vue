@@ -255,18 +255,14 @@ function displayModel(vehicle) {
   return vehicle.vehicle_kind === "equipment" ? vehicle.vin : "";
 }
 
-/** Make/model used for maintenance-info lookup and create. */
+/** Make/model/year used for maintenance-info lookup and create. */
 function maintenanceKeys() {
   const f = form.value;
-  const make = String(f.make ?? "").trim();
-  const model = String(f.model ?? "").trim();
-  if (make && model) {
-    return { make, model, year: Number(f.year) };
-  }
-  if (isEquipment.value && String(f.vin ?? "").trim()) {
-    return { make: "Equipment", model: String(f.vin).trim(), year: Number(f.year) };
-  }
-  return { make, model, year: Number(f.year) };
+  return {
+    make: String(f.make ?? "").trim(),
+    model: String(f.model ?? "").trim(),
+    year: Number(f.year),
+  };
 }
 
 function closeAllDialogs() {
@@ -335,24 +331,15 @@ function collectBaseFieldErrors() {
     }
   }
 
-  if (!equipment) {
-    if (!make) {
-      errors.make = "Make is required.";
-    } else if (make.length > 30) {
-      errors.make = "Make must be 30 characters or fewer.";
-    }
-    if (!model) {
-      errors.model = "Model is required.";
-    } else if (model.length > 65) {
-      errors.model = "Model must be 65 characters or fewer.";
-    }
-  } else {
-    if (make.length > 30) {
-      errors.make = "Make must be 30 characters or fewer.";
-    }
-    if (model.length > 65) {
-      errors.model = "Model must be 65 characters or fewer.";
-    }
+  if (!make) {
+    errors.make = "Make is required.";
+  } else if (make.length > 30) {
+    errors.make = "Make must be 30 characters or fewer.";
+  }
+  if (!model) {
+    errors.model = "Model is required.";
+  } else if (model.length > 65) {
+    errors.model = "Model must be 65 characters or fewer.";
   }
 
   if (!Number.isInteger(year) || year < 1900 || year > currentYear) {
@@ -867,16 +854,17 @@ onMounted(() => {
             <v-col cols="12">
               <v-btn-toggle
                 v-model="form.vehicle_kind"
+                class="vehicle-kind-toggle"
                 mandatory
                 color="primary"
                 density="comfortable"
-                divided
+                variant="outlined"
               >
-                <v-btn value="car" type="button">Car / truck</v-btn>
-                <v-btn value="equipment" type="button">Equipment (golf cart, etc.)</v-btn>
+                <v-btn value="car" type="button" rounded="lg">Car</v-btn>
+                <v-btn value="equipment" type="button" rounded="lg">Utility Vehicles</v-btn>
               </v-btn-toggle>
               <p class="text-caption text-medium-emphasis mt-2 mb-0">
-                Equipment may omit make, model, license plate, and tag expiration.
+                License plate and tag expiration may be left blank for utility vehicles.
               </p>
             </v-col>
           </v-row>
@@ -915,10 +903,8 @@ onMounted(() => {
                 v-model="form.make"
                 :items="makes"
                 label="Make"
-                :required="!isEquipment"
+                required
                 :error-messages="fieldErrors.make || []"
-                :hint="isEquipment ? 'Optional for equipment' : ''"
-                :persistent-hint="isEquipment"
               />
             </v-col>
             <v-col cols="12" md="6">
@@ -926,10 +912,8 @@ onMounted(() => {
                 v-model="form.model"
                 :items="models"
                 label="Model"
-                :required="!isEquipment"
+                required
                 :error-messages="fieldErrors.model || []"
-                :hint="isEquipment ? 'Optional for equipment' : ''"
-                :persistent-hint="isEquipment"
               />
             </v-col>
             <v-col cols="12" md="6">
@@ -1012,8 +996,7 @@ onMounted(() => {
             density="compact"
             class="mb-3"
           >
-            A maintenance profile already exists for this make/model/year. Service fields below are
-            optional.
+            A maintenance profile already exists for this make/model/year.
           </v-alert>
           <v-row v-show="showServiceDefaults || maintenanceProfileStatus !== 'exists'">
             <v-col cols="12" md="6">
@@ -1138,6 +1121,27 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.vehicle-kind-toggle {
+  gap: 8px;
+}
+
+.vehicle-kind-toggle :deep(.v-btn) {
+  border: 3px solid rgb(var(--v-theme-primary)) !important;
+  background-color:rgba(0, 0, 0, 0) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  opacity: 1;
+}
+
+.vehicle-kind-toggle :deep(.v-btn .v-btn__overlay),
+.vehicle-kind-toggle :deep(.v-btn .v-btn__underlay) {
+  opacity: 0;
+}
+
+.vehicle-kind-toggle :deep(.v-btn.v-btn--active) {
+  background-color: rgb(var(--v-theme-primary)) !important;
+  color: rgb(var(--v-theme-on-primary)) !important;
+}
+
 .form-images {
   display: flex;
   gap: 16px;

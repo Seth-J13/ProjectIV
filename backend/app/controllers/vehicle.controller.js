@@ -4,8 +4,8 @@ import logger from "../config/logger.js";
 
 const exports = {};
 
-const VEHICLE_REQUIRED = ["vin", "year", "purchased_date", "area_id", "available"];
-const CAR_REQUIRED = ["make", "model", "tag_exp_month"];
+const VEHICLE_REQUIRED = ["vin", "year", "purchased_date", "area_id", "available", "make", "model"];
+const CAR_REQUIRED = ["tag_exp_month"];
 
 function text(value) {
   if (value == null) {
