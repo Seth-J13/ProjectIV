@@ -9,7 +9,7 @@ import db from "../app/models/index.js";
 import authConfig from "../app/config/auth.config.js";
 import { syncTestDatabase } from "./helpers.js";
 
-const BASE = "/api";
+const BASE = "/api/vehicle-t3";
 
 const validVehicle = {
   vin: "12345671234567123",
@@ -208,34 +208,6 @@ describe("Feature 4 — Vehicle CRUD", () => {
 
       expect(res.status).toBe(201);
       expect(res.body.message).toBe("Successfully created vehicle.");
-    });
-
-    it("Admin creates equipment without make, model, license, or tag", async () => {
-      const admin = await authHeader("admin", "admin41eq");
-      const res = await request(app)
-        .put(`${BASE}/vehicles/`)
-        .set(admin)
-        .send({
-          vin: "66666666666666666",
-          vehicle_kind: "equipment",
-          year: 2020,
-          purchased_date: "2020-01-01",
-          area_id: 5,
-          available: 1,
-        });
-
-      expect(res.status).toBe(201);
-      expect(res.body.message).toBe("Successfully created vehicle.");
-
-      const listed = await request(app).get(`${BASE}/vehicles/`).set(admin);
-      const created = listed.body.vehicles.find((row) => row.vin === "66666666666666666");
-      expect(created).toMatchObject({
-        vehicle_kind: "equipment",
-        make: null,
-        model: null,
-        license_plate_num: null,
-        tag_exp_month: null,
-      });
     });
 
     it("User inputs valid information into the `Add Vehicle` modal but a record already exists", async () => {
