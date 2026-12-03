@@ -283,7 +283,7 @@ onUnmounted(() => {
       No destinations yet. Add a destination to view its details.
     </v-alert>
 
-    <v-table v-if="destinations.length">
+    <v-table>
       <thead>
         <tr>
           <th @click="toggleSort('dest_name')">Name</th>

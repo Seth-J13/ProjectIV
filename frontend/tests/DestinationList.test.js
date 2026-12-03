@@ -201,6 +201,8 @@ describe("Feature 6 — Destination CRUD", () => {
       await mountDestinations();
 
       expect(pageText()).toContain("No destinations yet. Add a destination to view its details.");
+      expect(pageText()).toContain("Street Address");
+      expect(pageText()).toContain("Zip Code");
     });
 
     it("Less than 5 entries exist in Destinations table", async () => {
