@@ -3,18 +3,22 @@ export default (sequelize, Sequelize) => {
     "vehicle",
     {
       vin: {
-        // Spec sample and UI use a 17-digit VIN string; INTEGER cannot hold that safely.
         type: Sequelize.STRING(17),
         primaryKey: true,
         allowNull: false,
       },
+      vehicle_kind: {
+        type: Sequelize.ENUM("car", "equipment"),
+        allowNull: false,
+        defaultValue: "car",
+      },
       make: {
         type: Sequelize.STRING(30),
-        allowNull: false,
+        allowNull: true,
       },
       model: {
         type: Sequelize.STRING(65),
-        allowNull: false,
+        allowNull: true,
       },
       year: {
         type: Sequelize.INTEGER,
@@ -35,7 +39,7 @@ export default (sequelize, Sequelize) => {
       },
       tag_exp_month: {
         type: Sequelize.DATEONLY,
-        allowNull: false,
+        allowNull: true,
       },
       area_id: {
         type: Sequelize.INTEGER,

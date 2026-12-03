@@ -50,6 +50,9 @@ async function logout() {
     <v-btn variant="text" type="button" @click="router.push({ name: 'landing' })">
       Landing
     </v-btn>
+    <v-btn variant="text" type="button" @click="router.push({ name: 'requests' })">
+      Requests
+    </v-btn>
     <v-btn
       v-if="user?.role === 'admin'"
       variant="text"
@@ -84,12 +87,12 @@ async function logout() {
     </v-btn>
 
     <v-btn
-      v-if="['admin', 'maintenance'].includes(user?.role)"
+      v-if="user?.role === 'admin'"
       variant="text"
       type="button"
-      @click="router.push({ name: 'maintenance' })"
+      @click="router.push({ name: 'areas' })"
     >
-      Maintenance
+      Areas
     </v-btn>
 
     <v-btn

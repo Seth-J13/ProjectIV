@@ -9,7 +9,7 @@ import db from "../app/models/index.js";
 import authConfig from "../app/config/auth.config.js";
 import { syncTestDatabase } from "./helpers.js";
 
-const BASE = "/api/vehicle-t3";
+const BASE = "/api";
 const sampleVin = "12345671234567123";
 
 const sampleMaintenanceInfo = {
@@ -71,10 +71,10 @@ async function seedBasics() {
   });
 
   await db.request.create({
-    request_id: 5,
-    requester_id: 1,
-    vehicle_id: sampleVin,
-    maintenance: true,
+    requestId: 5,
+    requestType: "maintenance",
+    requesterId: 1,
+    vehicleId: sampleVin,
   });
 }
 

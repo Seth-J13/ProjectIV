@@ -1,6 +1,6 @@
 export default (sequelize, Sequelize) => {
   const Area = sequelize.define(
-    "area",
+    'area',
     {
       id: {
         type: Sequelize.INTEGER,
@@ -13,19 +13,18 @@ export default (sequelize, Sequelize) => {
         unique: true,
       },
       logo: {
-        type: Sequelize.BLOB,
+        type: Sequelize.BLOB("medium"),
         allowNull: true,
       },
       noticeEmail: {
         type: Sequelize.STRING(255),
         allowNull: false,
-        field: "notice_email",
       },
     },
     {
-      tableName: "areas",
+      tableName: 'areas',
       timestamps: false,
-    }
+    },
   );
 
   return Area;

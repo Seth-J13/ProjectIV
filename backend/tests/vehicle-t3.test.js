@@ -9,7 +9,7 @@ import db from "../app/models/index.js";
 import authConfig from "../app/config/auth.config.js";
 import { syncTestDatabase } from "./helpers.js";
 
-const DRIVERS_PATH = "/api/vehicle-t3";
+const DRIVERS_PATH = "/api/drivers";
 
 const activeDriver = {
   driver_id: 1,
@@ -24,10 +24,9 @@ async function authHeader(role) {
   }
 
   const user = await db.user.create({
-    fName: "Ada",
-    lName: role === "admin" ? "Admin" : "Requester",
+    firstName: "Ada",
+    lastName: role === "admin" ? "Admin" : "Requester",
     email: `${role}@example.com`,
-    username: role,
     password: "hashed-password",
     role,
   });

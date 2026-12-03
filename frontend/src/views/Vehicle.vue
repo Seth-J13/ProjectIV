@@ -1,8 +1,11 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import vehicleServices from "../services/vehicleServices.js";
 import areaServices from "../services/areaServices.js";
+import ImagesTooltip from "../components/ImagesTooltip.vue";
+import ImagesContainer from "../components/ImagesContainer.vue";
+import ImagesBox from "../components/ImagesBox.vue";
 
 const FORM_ERROR = "An error occured processing your form.";
 // The modal has no tire type field (spec); the API requires one when creating maintenance info.
@@ -22,7 +25,12 @@ const showVehicleDialog = ref(false);
 const isEditMode = ref(false);
 const form = ref(emptyForm());
 const formError = ref("");
+const fieldErrors = ref({});
 const saving = ref(false);
+const vehicleImages = ref(null);
+// unknown | checking | exists | missing — drives service-defaults disclosure
+const maintenanceProfileStatus = ref("unknown");
+let maintenanceLookupToken = 0;
 
 const showConfirmMaintenanceInfo = ref(false);
 const showConfirmFuelType = ref(false);
@@ -30,6 +38,20 @@ const needMaintenanceInfo = ref(false);
 const needFuelType = ref(false);
 
 const hoveredVin = ref(null);
+const hoverX = ref(null);
+const hoverTop = ref(null);
+let hoverHideTimer;
+
+function retainHover() {
+  clearTimeout(hoverHideTimer);
+}
+
+function releaseHover() {
+  clearTimeout(hoverHideTimer);
+  hoverHideTimer = setTimeout(() => {
+    hoveredVin.value = null;
+  }, 300);
+}
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: currentYear - 1899 }, (_, index) => currentYear - index);
@@ -50,6 +72,7 @@ function emptyFilters() {
 function emptyForm() {
   return {
     vin: "",
+    vehicle_kind: "car",
     make: "",
     model: "",
     year: null,
@@ -91,6 +114,25 @@ function distinct(values) {
 const makes = computed(() => distinct(vehicles.value.map((vehicle) => vehicle.make)));
 const models = computed(() => distinct(vehicles.value.map((vehicle) => vehicle.model)));
 const fuelNames = computed(() => fuels.value.map((fuel) => fuel.fuel_type));
+const areaOptions = computed(() =>
+  areas.value
+    .filter((area) => area?.id != null)
+    .map((area) => {
+      const id = String(area.id);
+      const name = String(area.name ?? "").trim();
+      return { id, label: name ? `${name} (${id})` : id };
+    })
+);
+
+const selectedArea = computed(() => {
+  const id = resolveAreaId(form.value.area_id);
+
+  if (id == null) {
+    return null;
+  }
+
+  return areas.value.find((area) => Number(area.id) === id) ?? null;
+});
 
 const filteredVehicles = computed(() => {
   const f = filters.value;
@@ -112,17 +154,6 @@ const filteredVehicles = computed(() => {
 function areaName(vehicle) {
   return vehicle.area?.name ?? areas.value.find((area) => area.id === vehicle.area_id)?.name ?? "";
 }
-
-const hoveredImage = computed(() => {
-  const vehicle = vehicles.value.find((item) => item.vin === hoveredVin.value);
-  const image = vehicle?.image || vehicle?.images?.[0];
-  const src = image?.url ?? (typeof image === "string" ? image : null);
-  // Block file:// URLs — browsers reject them from http:// pages.
-  if (!src || String(src).startsWith("file:")) {
-    return null;
-  }
-  return src;
-});
 
 function apiMessage(error, fallback) {
   return error.response?.data?.message || fallback;
@@ -164,6 +195,8 @@ function openAdd() {
   isEditMode.value = false;
   form.value = emptyForm();
   formError.value = "";
+  fieldErrors.value = {};
+  maintenanceProfileStatus.value = "unknown";
   showVehicleDialog.value = true;
 }
 
@@ -172,12 +205,14 @@ function openEdit(vehicle) {
   form.value = {
     ...emptyForm(),
     vin: vehicle.vin,
-    make: vehicle.make,
-    model: vehicle.model,
+    vehicle_kind: vehicle.vehicle_kind === "equipment" ? "equipment" : "car",
+    make: vehicle.make ?? "",
+    model: vehicle.model ?? "",
     year: vehicle.year,
     color: vehicle.color ?? "",
     license_plate_num: vehicle.license_plate_num ?? "",
-    area_id: vehicle.area_id,
+    area_id:
+      vehicle.area_id == null || vehicle.area_id === "" ? null : String(vehicle.area_id),
     purchased_date: dateOnly(vehicle.purchased_date),
     tag_exp_month: dateOnly(vehicle.tag_exp_month),
     most_recent_dest_id: vehicle.most_recent_dest_id ?? null,
@@ -185,7 +220,49 @@ function openEdit(vehicle) {
     mileage: vehicle.mileage ?? null,
   };
   formError.value = "";
+  fieldErrors.value = {};
+  maintenanceProfileStatus.value = "unknown";
   showVehicleDialog.value = true;
+}
+
+const isEquipment = computed(() => form.value.vehicle_kind === "equipment");
+
+function onVinInput(value) {
+  // Digits only, hard-capped at 17 so the counter shows how many are left.
+  form.value.vin = String(value ?? "")
+    .replace(/\D/g, "")
+    .slice(0, 17);
+  if (fieldErrors.value.vin) {
+    const next = { ...fieldErrors.value };
+    delete next.vin;
+    fieldErrors.value = next;
+  }
+}
+
+function displayMake(vehicle) {
+  const make = String(vehicle.make ?? "").trim();
+  if (make) {
+    return make;
+  }
+  return vehicle.vehicle_kind === "equipment" ? "Equipment" : "";
+}
+
+function displayModel(vehicle) {
+  const model = String(vehicle.model ?? "").trim();
+  if (model) {
+    return model;
+  }
+  return vehicle.vehicle_kind === "equipment" ? vehicle.vin : "";
+}
+
+/** Make/model/year used for maintenance-info lookup and create. */
+function maintenanceKeys() {
+  const f = form.value;
+  return {
+    make: String(f.make ?? "").trim(),
+    model: String(f.model ?? "").trim(),
+    year: Number(f.year),
+  };
 }
 
 function closeAllDialogs() {
@@ -203,12 +280,20 @@ function cancelConfirm() {
   needFuelType.value = false;
 }
 
+function selectedAreaId(value) {
+  if (value && typeof value === "object") {
+    return value.id ?? "";
+  }
+
+  return value ?? "";
+}
+
 function resolveAreaId(value) {
   if (typeof value === "number") {
     return Number.isInteger(value) ? value : null;
   }
 
-  const raw = String(value ?? "").trim();
+  const raw = String(selectedAreaId(value) ?? "").trim();
   if (!raw) {
     return null;
   }
@@ -225,44 +310,97 @@ function resolveAreaId(value) {
   return Number.isInteger(numeric) && String(numeric) === raw ? numeric : null;
 }
 
-function isBaseFormValid() {
+function collectBaseFieldErrors() {
   const f = form.value;
+  const errors = {};
   const make = String(f.make ?? "").trim();
   const model = String(f.model ?? "").trim();
   const license = String(f.license_plate_num ?? "").trim();
   const color = String(f.color ?? "").trim();
   const year = Number(f.year);
+  const equipment = f.vehicle_kind === "equipment";
 
-  return (
-    (isEditMode.value || /^\d{17}$/.test(String(f.vin ?? "").trim())) &&
-    make.length > 0 &&
-    make.length <= 30 &&
-    model.length > 0 &&
-    model.length <= 65 &&
-    Number.isInteger(year) &&
-    year >= 1900 &&
-    year <= currentYear &&
-    resolveAreaId(f.area_id) != null &&
-    !!f.purchased_date &&
-    f.purchased_date <= today() &&
-    !!f.tag_exp_month &&
-    license.length <= 8 &&
-    color.length <= 20
-  );
+  if (!isEditMode.value) {
+    const vin = String(f.vin ?? "").trim();
+    if (!vin) {
+      errors.vin = "VIN is required (17 digits).";
+    } else if (vin.length < 17) {
+      errors.vin = `VIN needs 17 digits (currently ${vin.length}).`;
+    } else if (vin.length > 17 || !/^\d{17}$/.test(vin)) {
+      errors.vin = "VIN must be exactly 17 digits (numbers only).";
+    }
+  }
+
+  if (!make) {
+    errors.make = "Make is required.";
+  } else if (make.length > 30) {
+    errors.make = "Make must be 30 characters or fewer.";
+  }
+  if (!model) {
+    errors.model = "Model is required.";
+  } else if (model.length > 65) {
+    errors.model = "Model must be 65 characters or fewer.";
+  }
+
+  if (!Number.isInteger(year) || year < 1900 || year > currentYear) {
+    errors.year = "Select a year between 1900 and today.";
+  }
+
+  if (resolveAreaId(f.area_id) == null) {
+    errors.area_id = "Area is required.";
+  }
+
+  if (!f.purchased_date) {
+    errors.purchased_date = "Purchase date is required.";
+  } else if (f.purchased_date > today()) {
+    errors.purchased_date = "Purchase date cannot be in the future.";
+  }
+
+  if (!equipment && !f.tag_exp_month) {
+    errors.tag_exp_month = "Tag expiration is required.";
+  }
+
+  if (license.length > 8) {
+    errors.license_plate_num = "License must be 8 characters or fewer.";
+  }
+
+  if (color.length > 20) {
+    errors.color = "Color must be 20 characters or fewer.";
+  }
+
+  return errors;
+}
+
+function collectMaintenanceFieldErrors() {
+  const f = form.value;
+  const errors = {};
+  const fuelCapacity = Number(f.fuel_capacity);
+  const tirePsi = Number(f.recommended_tire_psi);
+
+  if (!String(f.fuel_type ?? "").trim()) {
+    errors.fuel_type = "Fuel type is required for a new maintenance profile.";
+  }
+  if (!Number.isFinite(fuelCapacity) || fuelCapacity < 0) {
+    errors.fuel_capacity = "Fuel capacity must be zero or greater.";
+  }
+  if (!Number.isFinite(tirePsi) || tirePsi < 0 || tirePsi > 300) {
+    errors.recommended_tire_psi = "Tire PSI must be between 0 and 300.";
+  }
+
+  return errors;
+}
+
+function isBaseFormValid() {
+  return Object.keys(collectBaseFieldErrors()).length === 0;
 }
 
 function isMaintenanceInfoFormValid() {
-  const f = form.value;
-  const fuelCapacity = Number(f.fuel_capacity);
-  const tirePsi = Number(f.recommended_tire_psi);
-  return (
-    String(f.fuel_type ?? "").trim().length > 0 &&
-    Number.isFinite(fuelCapacity) &&
-    fuelCapacity >= 0 &&
-    Number.isFinite(tirePsi) &&
-    tirePsi >= 0 &&
-    tirePsi <= 300
-  );
+  return Object.keys(collectMaintenanceFieldErrors()).length === 0;
+}
+
+function applyFieldErrors(errors) {
+  fieldErrors.value = errors;
+  formError.value = FORM_ERROR;
 }
 
 function findFuel(name) {
@@ -271,10 +409,14 @@ function findFuel(name) {
 }
 
 async function maintenanceInfoExists() {
-  const { make, model, year } = form.value;
+  const { make, model, year } = maintenanceKeys();
+
+  if (!make || !model || !Number.isInteger(year)) {
+    return false;
+  }
 
   try {
-    await vehicleServices.getMaintenanceInfo(make.trim(), model.trim(), year);
+    await vehicleServices.getMaintenanceInfo(make, model, year);
     return true;
   } catch (error) {
     if (error.response?.status === 404) {
@@ -284,17 +426,45 @@ async function maintenanceInfoExists() {
   }
 }
 
+async function refreshMaintenanceProfileStatus() {
+  const token = ++maintenanceLookupToken;
+  const { make, model, year } = maintenanceKeys();
+
+  if (!make || !model || !Number.isInteger(year) || year < 1900) {
+    maintenanceProfileStatus.value = "unknown";
+    return;
+  }
+
+  maintenanceProfileStatus.value = "checking";
+
+  try {
+    const exists = await maintenanceInfoExists();
+    if (token !== maintenanceLookupToken) {
+      return;
+    }
+    maintenanceProfileStatus.value = exists ? "exists" : "missing";
+  } catch {
+    if (token !== maintenanceLookupToken) {
+      return;
+    }
+    maintenanceProfileStatus.value = "unknown";
+  }
+}
+
 function vehiclePayload() {
   const f = form.value;
+  const make = String(f.make ?? "").trim();
+  const model = String(f.model ?? "").trim();
   return {
     vin: String(f.vin).trim(),
-    make: String(f.make).trim(),
-    model: String(f.model).trim(),
+    vehicle_kind: f.vehicle_kind === "equipment" ? "equipment" : "car",
+    make: make || null,
+    model: model || null,
     year: Number(f.year),
     purchased_date: f.purchased_date,
     color: String(f.color ?? "").trim() || null,
     license_plate_num: String(f.license_plate_num ?? "").trim() || null,
-    tag_exp_month: f.tag_exp_month,
+    tag_exp_month: f.tag_exp_month || null,
     area_id: resolveAreaId(f.area_id),
     most_recent_dest_id: f.most_recent_dest_id,
     available: f.available,
@@ -302,22 +472,51 @@ function vehiclePayload() {
   };
 }
 
+function mapServerErrorToFields(message) {
+  const text = String(message ?? "");
+  const errors = {};
+  if (/license/i.test(text)) {
+    errors.license_plate_num = text;
+  } else if (/^vin\b/i.test(text) || /vin is required/i.test(text) || /17 numbers/i.test(text)) {
+    errors.vin = text;
+  } else if (/^make\b/i.test(text)) {
+    errors.make = text;
+  } else if (/^model\b/i.test(text)) {
+    errors.model = text;
+  } else if (/^year\b/i.test(text) || /Select a year/i.test(text)) {
+    errors.year = text;
+  } else if (/purchased_date/i.test(text)) {
+    errors.purchased_date = text;
+  } else if (/tag_exp/i.test(text)) {
+    errors.tag_exp_month = text;
+  } else if (/area_id/i.test(text)) {
+    errors.area_id = text;
+  }
+  return errors;
+}
+
 async function submitVehicle() {
-  if (!isBaseFormValid()) {
-    formError.value = FORM_ERROR;
+  const baseErrors = collectBaseFieldErrors();
+  if (Object.keys(baseErrors).length) {
+    applyFieldErrors(baseErrors);
     return;
   }
 
   formError.value = "";
+  fieldErrors.value = {};
   saving.value = true;
   errorMessage.value = "";
 
   try {
     const infoMissing = !(await maintenanceInfoExists());
+    maintenanceProfileStatus.value = infoMissing ? "missing" : "exists";
 
-    if (infoMissing && !isMaintenanceInfoFormValid()) {
-      formError.value = FORM_ERROR;
-      return;
+    if (infoMissing) {
+      const serviceErrors = collectMaintenanceFieldErrors();
+      if (Object.keys(serviceErrors).length) {
+        applyFieldErrors(serviceErrors);
+        return;
+      }
     }
 
     const fuelName = String(form.value.fuel_type ?? "").trim();
@@ -334,7 +533,13 @@ async function submitVehicle() {
     // Opened last so it stacks above the maintenance info confirmation.
     showConfirmFuelType.value = fuelMissing;
   } catch (error) {
-    errorMessage.value = apiMessage(error, "Could not save vehicle.");
+    const message = apiMessage(error, "Could not save vehicle.");
+    if (error.response?.status === 400) {
+      fieldErrors.value = mapServerErrorToFields(message);
+      formError.value = message;
+      return;
+    }
+    errorMessage.value = message;
     closeAllDialogs();
   } finally {
     saving.value = false;
@@ -344,14 +549,29 @@ async function submitVehicle() {
 async function saveVehicle() {
   const payload = vehiclePayload();
 
-  if (isEditMode.value) {
-    await vehicleServices.updateVehicle(payload.vin, payload);
-  } else {
-    await vehicleServices.createVehicle(payload);
-  }
+  try {
+    if (isEditMode.value) {
+      await vehicleServices.updateVehicle(payload.vin, payload);
+    } else {
+      await vehicleServices.createVehicle(payload);
+    }
 
-  closeAllDialogs();
-  await loadVehicles();
+    await vehicleImages.value?.commit(payload.vin);
+    closeAllDialogs();
+    await loadVehicles();
+  } catch (error) {
+    const status = error.response?.status;
+    const message = apiMessage(error, "Could not save vehicle.");
+    // Keep the dialog open for fixable 400s; 409 conflicts still close (Feature 4 Gherkin).
+    if (status === 400) {
+      const mapped = mapServerErrorToFields(message);
+      fieldErrors.value = mapped;
+      formError.value = message;
+      showVehicleDialog.value = true;
+      return;
+    }
+    throw error;
+  }
 }
 
 async function createAndSave() {
@@ -361,7 +581,6 @@ async function createAndSave() {
 
   showConfirmMaintenanceInfo.value = false;
   showConfirmFuelType.value = false;
-  showVehicleDialog.value = false;
   saving.value = true;
   errorMessage.value = "";
 
@@ -375,10 +594,11 @@ async function createAndSave() {
     }
 
     if (needInfo) {
+      const keys = maintenanceKeys();
       await vehicleServices.createMaintenanceInfo({
-        make: String(form.value.make).trim(),
-        model: String(form.value.model).trim(),
-        year: Number(form.value.year),
+        make: keys.make,
+        model: keys.model,
+        year: keys.year,
         fuel_type_id: fuel?.fuel_id,
         fuel_capacity: Number(form.value.fuel_capacity),
         recommended_tire_psi: Number(form.value.recommended_tire_psi),
@@ -388,7 +608,13 @@ async function createAndSave() {
 
     await saveVehicle();
   } catch (error) {
-    errorMessage.value = apiMessage(error, "Could not save vehicle.");
+    const message = apiMessage(error, "Could not save vehicle.");
+    if (error.response?.status === 400 && showVehicleDialog.value) {
+      fieldErrors.value = mapServerErrorToFields(message);
+      formError.value = message;
+      return;
+    }
+    errorMessage.value = message;
     closeAllDialogs();
   } finally {
     saving.value = false;
@@ -420,13 +646,70 @@ async function removeVehicle(vehicle) {
   }
 }
 
+function hoverVehicle(event, vehicle) {
+  retainHover();
+  hoveredVin.value = vehicle.vin;
+  hoverX.value = event.clientX;
+  hoverTop.value = event.currentTarget.getBoundingClientRect().top;
+}
+
+function moveVehicleHover(event) {
+  hoverX.value = event.clientX;
+}
+
 function openMaintenance(vehicle) {
   return router.push({ name: "maintenance", params: { vin: vehicle.vin } });
 }
 
+onBeforeUnmount(() => {
+  clearTimeout(hoverHideTimer);
+});
+
+watch(showVehicleDialog, (open) => {
+  if (open) {
+    loadAreas();
+  }
+});
+
+watch(
+  () => form.value.area_id,
+  (value) => {
+    if (value == null || value === "") {
+      return;
+    }
+
+    const id = String(selectedAreaId(value)).trim();
+
+    if (id && value !== id) {
+      form.value.area_id = id;
+    }
+  }
+);
+
+watch(
+  () => [
+    form.value.vehicle_kind,
+    form.value.make,
+    form.value.model,
+    form.value.year,
+    form.value.vin,
+  ],
+  () => {
+    refreshMaintenanceProfileStatus();
+  }
+);
+
+const showServiceDefaults = computed(
+  () =>
+    maintenanceProfileStatus.value === "missing" ||
+    maintenanceProfileStatus.value === "checking" ||
+    !!String(form.value.fuel_type ?? "").trim() ||
+    form.value.fuel_capacity != null ||
+    form.value.recommended_tire_psi != null
+);
+
 onMounted(() => {
   loadVehicles();
-  loadAreas();
   loadFuels();
 });
 </script>
@@ -498,7 +781,7 @@ onMounted(() => {
           <th>Year</th>
           <th>Purchase Date</th>
           <th>Color</th>
-          <th>Department</th>
+          <th>Area</th>
           <th>Actions</th>
         </tr>
       </thead>
@@ -506,12 +789,13 @@ onMounted(() => {
         <tr
           v-for="vehicle in filteredVehicles"
           :key="vehicle.vin"
-          @mouseenter="hoveredVin = vehicle.vin"
-          @mouseleave="hoveredVin = null"
+          @mouseenter="hoverVehicle($event, vehicle)"
+          @mousemove="moveVehicleHover"
+          @mouseleave="releaseHover"
         >
           <td>{{ vehicle.license_plate_num || "No License Plate" }}</td>
-          <td>{{ vehicle.make }}</td>
-          <td>{{ vehicle.model }}</td>
+          <td>{{ displayMake(vehicle) }}</td>
+          <td>{{ displayModel(vehicle) }}</td>
           <td>{{ vehicle.year }}</td>
           <td>{{ dateOnly(vehicle.purchased_date) }}</td>
           <td>{{ vehicle.color || "No Color" }}</td>
@@ -546,43 +830,135 @@ onMounted(() => {
       </tbody>
     </v-table>
 
-    <v-card v-if="hoveredImage" class="vehicle-image-preview" elevation="4">
-      <img :src="hoveredImage" alt="Vehicle" />
-    </v-card>
+    <ImagesTooltip
+      v-if="hoveredVin"
+      active
+      type="vehicle"
+      :parent-id="hoveredVin"
+      :pointer-x="hoverX"
+      :anchor-top="hoverTop"
+      @keep="retainHover"
+      @release="releaseHover"
+    />
 
     <v-dialog v-model="showVehicleDialog" max-width="720">
-      <v-card id="vehicle-dialog">
+      <v-card v-if="showVehicleDialog" id="vehicle-dialog">
         <v-card-item>
           <v-card-title>{{ isEditMode ? "Edit Vehicle" : "Add Vehicle" }}</v-card-title>
         </v-card-item>
         <v-card-text>
           <v-alert v-if="formError" type="error" class="mb-4">{{ formError }}</v-alert>
+
+          <p class="text-subtitle-2 text-primary font-weight-bold mb-2">Vehicle type</p>
+          <v-row class="mb-2">
+            <v-col cols="12">
+              <v-btn-toggle
+                v-model="form.vehicle_kind"
+                class="vehicle-kind-toggle"
+                mandatory
+                color="primary"
+                density="comfortable"
+                variant="outlined"
+              >
+                <v-btn value="car" type="button" rounded="lg">Car</v-btn>
+                <v-btn value="equipment" type="button" rounded="lg">Utility Vehicles</v-btn>
+              </v-btn-toggle>
+              <p class="text-caption text-medium-emphasis mt-2 mb-0">
+                License plate and tag expiration may be left blank for utility vehicles.
+              </p>
+            </v-col>
+          </v-row>
+
+          <p class="text-subtitle-2 text-primary font-weight-bold mb-2">Identity</p>
+          <p class="text-caption text-medium-emphasis mb-2">
+            VIN cannot change after create. Year and area are always required.
+          </p>
           <v-row>
             <v-col cols="12" md="6">
-              <v-text-field v-model="form.vin" label="VIN" :disabled="isEditMode" />
-            </v-col>
-            <v-col cols="12" md="6">
-              <v-text-field v-model="form.license_plate_num" label="License" />
-            </v-col>
-            <v-col cols="12" md="6">
-              <v-combobox v-model="form.make" :items="makes" label="Make" />
-            </v-col>
-            <v-col cols="12" md="6">
-              <v-combobox v-model="form.model" :items="models" label="Model" />
-            </v-col>
-            <v-col cols="12" md="6">
-              <v-select v-model="form.year" :items="years" label="Year" />
-            </v-col>
-            <v-col cols="12" md="6">
-              <v-text-field v-model="form.color" label="Color" />
+              <v-text-field
+                :model-value="form.vin"
+                label="VIN"
+                :disabled="isEditMode"
+                :required="!isEditMode"
+                inputmode="numeric"
+                maxlength="17"
+                counter="17"
+                :error-messages="fieldErrors.vin || []"
+                hint="Numbers only — exactly 17 digits"
+                persistent-hint
+                @update:model-value="onVinInput"
+              />
             </v-col>
             <v-col cols="12" md="6">
               <v-select
+                v-model="form.year"
+                :items="years"
+                label="Year"
+                required
+                :error-messages="fieldErrors.year || []"
+              />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-combobox
+                v-model="form.make"
+                :items="makes"
+                label="Make"
+                required
+                :error-messages="fieldErrors.make || []"
+              />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-combobox
+                v-model="form.model"
+                :items="models"
+                label="Model"
+                required
+                :error-messages="fieldErrors.model || []"
+              />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-combobox
                 v-model="form.area_id"
-                :items="areas"
-                item-title="name"
+                :items="areaOptions"
+                item-title="id"
                 item-value="id"
+                :return-object="false"
+                :filter-keys="['raw.label', 'id']"
+                clearable
                 label="Area"
+                required
+                :error-messages="fieldErrors.area_id || []"
+              >
+                <template #item="{ item, props: itemProps }">
+                  <v-list-item v-bind="itemProps" :title="item.label" />
+                </template>
+              </v-combobox>
+            </v-col>
+          </v-row>
+
+          <p class="text-subtitle-2 text-primary font-weight-bold mb-2 mt-4">Registration</p>
+          <p class="text-caption text-medium-emphasis mb-2">
+            License plate may be left blank. Tag expiration is required for cars and trucks.
+          </p>
+          <v-row>
+            <v-col cols="12" md="6">
+              <v-text-field
+                v-model="form.license_plate_num"
+                label="License"
+                :error-messages="fieldErrors.license_plate_num || []"
+                hint="Optional"
+                persistent-hint
+              />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-text-field
+                v-model="form.tag_exp_month"
+                type="date"
+                label="Tag Expiration Month"
+                :required="!isEquipment"
+                :error-messages="fieldErrors.tag_exp_month || []"
+                :hint="isEquipment ? 'Optional for equipment' : ''"
+                :persistent-hint="isEquipment"
               />
             </v-col>
             <v-col cols="12" md="6">
@@ -591,13 +967,46 @@ onMounted(() => {
                 type="date"
                 label="Purchase Date"
                 :max="today()"
+                required
+                :error-messages="fieldErrors.purchased_date || []"
               />
             </v-col>
             <v-col cols="12" md="6">
-              <v-text-field v-model="form.tag_exp_month" type="date" label="Tag Expiration Month" />
+              <v-text-field
+                v-model="form.color"
+                label="Color"
+                :error-messages="fieldErrors.color || []"
+              />
             </v-col>
+          </v-row>
+
+          <p class="text-subtitle-2 text-primary font-weight-bold mb-2 mt-4">Service defaults</p>
+          <v-alert
+            v-if="maintenanceProfileStatus === 'missing'"
+            type="info"
+            density="compact"
+            class="mb-3"
+          >
+            No maintenance profile for this make/model/year yet — fuel type, capacity, and tire PSI
+            are required to create one.
+          </v-alert>
+          <v-alert
+            v-else-if="maintenanceProfileStatus === 'exists'"
+            type="success"
+            density="compact"
+            class="mb-3"
+          >
+            A maintenance profile already exists for this make/model/year.
+          </v-alert>
+          <v-row v-show="showServiceDefaults || maintenanceProfileStatus !== 'exists'">
             <v-col cols="12" md="6">
-              <v-combobox v-model="form.fuel_type" :items="fuelNames" label="Fuel Type" />
+              <v-combobox
+                v-model="form.fuel_type"
+                :items="fuelNames"
+                label="Fuel Type"
+                :required="maintenanceProfileStatus === 'missing'"
+                :error-messages="fieldErrors.fuel_type || []"
+              />
             </v-col>
             <v-col cols="12" md="6">
               <v-text-field
@@ -605,6 +1014,8 @@ onMounted(() => {
                 type="number"
                 min="0"
                 label="Fuel Capacity"
+                :required="maintenanceProfileStatus === 'missing'"
+                :error-messages="fieldErrors.fuel_capacity || []"
               />
             </v-col>
             <v-col cols="12" md="6">
@@ -616,9 +1027,24 @@ onMounted(() => {
                 :precision="2"
                 control-variant="stacked"
                 label="Recommended Tire PSI"
+                :required="maintenanceProfileStatus === 'missing'"
+                :error-messages="fieldErrors.recommended_tire_psi || []"
               />
             </v-col>
           </v-row>
+
+          <p class="text-subtitle-2 text-primary font-weight-bold mb-2 mt-4">Images</p>
+          <div class="form-images">
+            <ImagesBox v-if="selectedArea" class="area-logo" :logo="selectedArea.logo || ''" />
+            <ImagesContainer
+              ref="vehicleImages"
+              class="vehicle-images"
+              defer
+              type="vehicle"
+              :parent-id="String(form.vin || '').trim() || null"
+              heading="Vehicle Images"
+            />
+          </div>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
@@ -645,13 +1071,13 @@ onMounted(() => {
           <v-card-title>Confirm Add New Maintenance Info?</v-card-title>
         </v-card-item>
         <v-card-text>
-          Do you want to create a new maintenance info of {{ form.make }}, {{ form.model }}, and
-          {{ form.year }}?
+          Do you want to create a new maintenance info of {{ maintenanceKeys().make }},
+          {{ maintenanceKeys().model }}, and {{ form.year }}?
         </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">
-            cancel
+            Cancel
           </v-btn>
           <v-btn
             color="primary"
@@ -660,7 +1086,7 @@ onMounted(() => {
             type="button"
             @click="confirmMaintenanceInfo"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -677,7 +1103,7 @@ onMounted(() => {
         <v-card-actions>
           <v-spacer />
           <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">
-            cancel
+            Cancel
           </v-btn>
           <v-btn
             color="primary"
@@ -686,7 +1112,7 @@ onMounted(() => {
             type="button"
             @click="confirmFuelType"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -695,6 +1121,43 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.vehicle-kind-toggle {
+  gap: 8px;
+}
+
+.vehicle-kind-toggle :deep(.v-btn) {
+  border: 3px solid rgb(var(--v-theme-primary)) !important;
+  background-color:rgba(0, 0, 0, 0) !important;
+  color: rgb(var(--v-theme-primary)) !important;
+  opacity: 1;
+}
+
+.vehicle-kind-toggle :deep(.v-btn .v-btn__overlay),
+.vehicle-kind-toggle :deep(.v-btn .v-btn__underlay) {
+  opacity: 0;
+}
+
+.vehicle-kind-toggle :deep(.v-btn.v-btn--active) {
+  background-color: rgb(var(--v-theme-primary)) !important;
+  color: rgb(var(--v-theme-on-primary)) !important;
+}
+
+.form-images {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.area-logo {
+  width: 220px;
+  flex: 0 0 220px;
+}
+
+.vehicle-images {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .vehicle-image-preview {
   position: fixed;
   right: 16px;
@@ -708,5 +1171,12 @@ onMounted(() => {
   display: block;
   width: 100%;
   border-radius: 4px;
+}
+</style>
+
+<style>
+.v-overlay-container,
+.v-dialog > .v-overlay__content {
+  contain: none;
 }
 </style>

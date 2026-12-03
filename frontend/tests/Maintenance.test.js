@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { nextTick } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import Maintenance from "../src/views/Maintenance.vue";
+import MenuBar from "../src/components/MenuBar.vue";
 import { mountWithPlugins, vuetify } from "./testUtils.js";
 import Utils from "../src/config/utils.js";
 
@@ -25,6 +26,18 @@ const updateVehicleMileage = vi.fn();
 const updateVehicle = vi.fn();
 const createVehicleServiceLog = vi.fn();
 const getVehicle = vi.fn();
+
+vi.mock("../src/services/vehicleLogServices.js", () => ({
+  default: {
+    listLogs: vi.fn().mockResolvedValue({ data: [] }),
+    listOwnerChoices: vi.fn().mockResolvedValue({ data: [] }),
+    createLog: vi.fn(),
+    updateLog: vi.fn(),
+    removeLog: vi.fn(),
+    addOwner: vi.fn(),
+    removeOwner: vi.fn(),
+  },
+}));
 
 vi.mock("../src/services/maintenanceServices.js", () => ({
   default: {
@@ -213,6 +226,41 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       expect(apiCallCount()).toBe(before);
     });
 
+    it("MenuBar has no Maintenance link for any role", async () => {
+      const Shell = {
+        components: { MenuBar },
+        template: "<v-app><MenuBar /></v-app>",
+      };
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+          { path: "/landing", name: "landing", component: { template: "<div>Landing</div>" } },
+          { path: "/vehicles", name: "vehicleManagement", component: { template: "<div>Vehicles</div>" } },
+          { path: "/requests", name: "requests", component: { template: "<div>Requests</div>" } },
+          { path: "/", name: "login", component: { template: "<div>Login</div>" } },
+        ],
+      });
+      await router.push("/landing");
+      await router.isReady();
+
+      for (const role of ["admin", "maintenance", "user", "driver"]) {
+        setUser(role);
+        const { wrapper } = await mountWithPlugins(Shell, {
+          router,
+          attachTo: document.body,
+          global: { plugins: [vuetify, router] },
+        });
+        await flush();
+
+        const labels = wrapper.findAll("button").map((btn) => btn.text().trim());
+        expect(labels).not.toContain("Maintenance");
+        if (role === "admin" || role === "maintenance") {
+          expect(labels).toContain("Vehicles");
+        }
+        wrapper.unmount();
+      }
+    });
+
     it("User has just viewed the action buttons", async () => {
       const { wrapper } = await mountMaintenance();
       const before = apiCallCount();
@@ -365,6 +413,43 @@ describe("Feature 9 — Note CRUD", () => {
       expect(wrapper.text()).toContain("Too many inputted characters");
       expect(wrapper.text()).toMatch(/-/);
       expect(apiCallCount()).toBe(before);
+    });
+
+    it("Add Note attaches to the active request", async () => {
+      const { wrapper } = await mountMaintenance();
+      wrapper.vm.requests = [
+        { request_id: 2, currentlyActive: false, startDate: "2020-01-01", endDate: "2020-01-02" },
+        { request_id: 9, currentlyActive: true, startDate: "2026-12-01", endDate: "2026-12-31" },
+      ];
+      createNote.mockResolvedValue({ data: {} });
+      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await flush();
+      wrapper.vm.noteForm = { subject: "Brake check", description: "Pads are worn" };
+      await flush();
+      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await flush();
+
+      expect(createNote).toHaveBeenCalledWith(expect.objectContaining({ request_id: 9 }));
+    });
+
+    it("Add Note attaches to the closest request when none are active", async () => {
+      const { wrapper } = await mountMaintenance();
+      const near = new Date();
+      near.setDate(near.getDate() + 3);
+      const nearDay = near.toISOString().slice(0, 10);
+      wrapper.vm.requests = [
+        { request_id: 2, currentlyActive: false, startDate: "2020-01-01", endDate: "2020-01-02" },
+        { request_id: 4, currentlyActive: false, startDate: nearDay, endDate: nearDay },
+      ];
+      createNote.mockResolvedValue({ data: {} });
+      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await flush();
+      wrapper.vm.noteForm = { subject: "Brake check", description: "Pads are worn" };
+      await flush();
+      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await flush();
+
+      expect(createNote).toHaveBeenCalledWith(expect.objectContaining({ request_id: 4 }));
     });
 
     it("User clicks the `Cancel` button", async () => {
@@ -692,10 +777,9 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       await btn.trigger("click");
       await flush();
 
-      expect(pushSpy).toHaveBeenCalled();
-      expect(JSON.stringify(pushSpy.mock.calls[0][0])).toMatch(
-        /service.?log|vehicle_id|12345671234567123/i
-      );
+      expect(pushSpy).not.toHaveBeenCalled();
+      expect(wrapper.find("#service-logs-dialog").exists()).toBe(true);
+      expect(wrapper.text()).toContain("Vehicle Service Logs");
       expect(apiCallCount()).toBe(before);
     });
   });

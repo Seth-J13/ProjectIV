@@ -46,13 +46,14 @@ Update this file when a feature that defines schema merges to `dev`.
 | Field                 | Type          | Rules                                                                                         |
 | --------------------- | ------------- | --------------------------------------------------------------------------------------------- |
 | `vin`                 | STRING(17) PK | Primary Key; 17 digits (0-9). Stored as string so leading zeros and full width are preserved. |
-| `make`                | VARCHAR(30)   | Required                                                                                      |
-| `model`               | VARCHAR(65)   | Required                                                                                      |
+| `vehicle_kind`        | ENUM          | Required; `car` (default) or `equipment` (form label: Utility Vehicles)                       |
+| `make`                | VARCHAR(30)   | Required on create and update for both kinds. Column stays nullable so existing blank equipment rows still load. |
+| `model`               | VARCHAR(65)   | Required on create and update for both kinds. Column stays nullable so existing blank equipment rows still load. |
 | `year`                | INTEGER       | Required                                                                                      |
 | `purchased_date`      | DATE          | Required; Cannot be in the future                                                             |
 | `color`               | VARCHAR(20)   | NULLABLE;                                                                                     |
 | `license_plate_num`   | VARCHAR(8)    | NULLABLE; Unique                                                                              |
-| `tag_exp_month`       | DATE          | Required                                                                                      |
+| `tag_exp_month`       | DATE          | Required for `car`; nullable for `equipment`                                                  |
 | `area_id`             | INTEGER FK    | Foreign Key, NOT NULLABLE                                                                     |
 | `most_recent_dest_id` | INTEGER       | NULLABLE;                                                                                     |
 | `available`           | BIT           | Required                                                                                      |
@@ -138,7 +139,7 @@ Feature 9 also stores one row in `Contributors` when a note is created and anoth
 | ------------- | ----------- | ---------------------------- |
 | `id`          | INTEGER PK  | Auto-increment. ERD `id`     |
 | `name`        | STRING(30)  | Required, unique. ERD `name` |
-| `logo`        | BLOB        | Optional. ERD `logo`         |
+| `logo`        | MEDIUMBLOB  | Optional. One PNG image on the area row, up to 16 megabytes. ERD `logo` |
 | `noticeEmail` | STRING(255) | Required. ERD `notice_email` |
 
 ### `requests` table
@@ -167,27 +168,27 @@ Request dropdowns read `vehicles` (`vehicleId`, `license`, `make`, `model`), `dr
 | Field     | Type                    | Rules                                      |
 | --------- | ----------------------- | ------------------------------------------ |
 | `id`      | INTEGER; AUTO-INCREMENT | Primary Key, NOT NULL                      |
-| `image`   | BLOB                    | Required                                   |
-| `date`    | DATE                    | Derived from image metadata (or generated) |
-| `note_id` | INTEGER, FOREIGN KEY    | Required                                   |
+| `image`   | BLOB                    | Required. Stored as PNG, under 10 megabytes |
+| `date`    | DATE                    | Derived from image metadata, or today       |
+| `note_id` | INTEGER, FOREIGN KEY    | Required. Deleting the note deletes these rows |
 
 ### `VehicleImage` table
 
 | Field        | Type                    | Rules                                      |
 | ------------ | ----------------------- | ------------------------------------------ |
 | `id`         | INTEGER; AUTO-INCREMENT | Primary Key, NOT NULL                      |
-| `image`      | BLOB                    | Required                                   |
-| `date`       | DATE                    | Derived from image metadata (or generated) |
-| `vehicle_id` | INTEGER, FOREIGN KEY    | Required; references `Vehicles.vin`        |
+| `image`      | BLOB                    | Required. Stored as PNG, under 10 megabytes |
+| `date`       | DATE                    | Derived from image metadata, or today       |
+| `vehicle_id` | STRING(17)              | Required. The vehicle `vin`. Deleting the vehicle deletes these rows |
 
 ### `AreaImage` table
 
 | Field     | Type                    | Rules                                      |
 | --------- | ----------------------- | ------------------------------------------ |
 | `id`      | INTEGER; AUTO-INCREMENT | Primary Key, NOT NULL                      |
-| `image`   | BLOB                    | Required                                   |
-| `date`    | DATE                    | Derived from image metadata (or generated) |
-| `area_id` | INTEGER, FOREIGN KEY    | Required                                   |
+| `image`   | BLOB                    | Required. Stored as PNG, under 10 megabytes |
+| `date`    | DATE                    | Derived from image metadata, or today       |
+| `area_id` | INTEGER, FOREIGN KEY    | Required. Deleting the area deletes these rows |
 
 ### Associations
 

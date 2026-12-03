@@ -3,7 +3,7 @@ import Utils from "../config/utils.js";
 import router from "../router.js";
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.DEV ? "http://localhost:3200/api/" : "/api/",
+  baseURL: import.meta.env.DEV ? "http://localhost:3200/api/" : "/vehicle-t3/api/",
   withCredentials: true,
 });
 
@@ -30,9 +30,16 @@ apiClient.interceptors.response.use(
     const url = String(error.config?.url || "").split("?")[0];
     const isCredentialPost = /(^|\/)(login|register)$/.test(url);
 
-    if (!isCredentialPost && (error.response?.status === 401 || /Unauthorized/i.test(message))) {
+    // Clear the session only for authenticate failures (missing/expired token), not for
+    // Feature 4 "Unauthorized user" authz responses that also use HTTP 401.
+    const isAuthFailure =
+      error.response?.status === 401 &&
+      (/Unauthorized!/i.test(message) || /Please sign in/i.test(message) || message === "");
+
+    if (!isCredentialPost && isAuthFailure) {
       Utils.removeItem("user");
-      if (router.hasRoute("login")) {
+      window.dispatchEvent(new CustomEvent("user-logged-out"));
+      if (router.hasRoute("login") && router.currentRoute.value.name !== "login") {
         router.push({ name: "login" });
       }
     }

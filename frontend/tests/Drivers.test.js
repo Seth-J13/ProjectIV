@@ -66,11 +66,35 @@ function buttonByText(text) {
   );
 }
 
-function inputByLabel(pattern) {
+function fieldByLabel(pattern) {
   const labels = [...document.querySelectorAll(".v-label, label")];
   const label = labels.find((element) => pattern.test(element.textContent.trim()));
-  const field = label?.closest(".v-input");
-  return field?.querySelector("input, textarea") ?? null;
+  return label?.closest(".v-input") ?? null;
+}
+
+function inputByLabel(pattern) {
+  return fieldByLabel(pattern)?.querySelector("input, textarea") ?? null;
+}
+
+async function chooseOption(pattern, optionText) {
+  const input = inputByLabel(pattern);
+  expect(input).toBeTruthy();
+  input.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+  await flushPromises();
+
+  const option = [...document.querySelectorAll(".v-list-item, [role='option']")].find(
+    (item) => item.textContent.replace(/\s+/g, " ").trim() === optionText
+  );
+
+  if (!option) {
+    const titles = [...document.querySelectorAll(".v-list-item, [role='option'], .v-overlay")].map((element) =>
+      element.textContent.replace(/\s+/g, " ").trim()
+    );
+    throw new Error(`No option "${optionText}". Found: ${titles.join(" | ")}`);
+  }
+
+  option.click();
+  await flushPromises();
 }
 
 function setControlValue(input, value) {
@@ -89,8 +113,10 @@ async function clickButton(text) {
 }
 
 function rowForDriver(driverId) {
-  const rows = [...document.querySelectorAll("tr, .v-list-item")];
-  return rows.find((row) => new RegExp(`\\b${driverId}\\b`).test(row.textContent));
+  const rows = [...document.querySelectorAll("tbody tr")];
+  return rows.find((row) =>
+    [...row.querySelectorAll("td")].some((cell) => cell.textContent.trim() === String(driverId))
+  );
 }
 
 async function mountDrivers() {
@@ -166,9 +192,9 @@ describe("Feature 7 — Driver Crud", () => {
       expect(availability).toBeTruthy();
 
       setControlValue(name, "Pat Driver");
-      setControlValue(licenseStatus, "active");
-      setControlValue(expiration, "05/2026");
-      setControlValue(availability, "available");
+      await chooseOption(/license status/i, "active");
+      setControlValue(expiration, "2026-05-01");
+      await chooseOption(/availability/i, "available");
       await flushPromises();
 
       const createButton = buttonByText("Create");
@@ -178,15 +204,15 @@ describe("Feature 7 — Driver Crud", () => {
 
       expect(apiClient.post).toHaveBeenCalled();
       const [url, body] = apiClient.post.mock.calls[0];
-      expect(String(url)).toContain("vehicle-t3");
+      expect(String(url)).toContain("drivers");
       expect(body).toMatchObject({
         license_status: "active",
-        license_exp_date: "05/2026",
+        license_exp_date: "2026-05-01",
         availability: "available",
       });
-      expect(pageText()).toContain("active");
-      expect(pageText()).toContain("05/2026");
-      expect(pageText()).toContain("available");
+      expect(pageText()).toContain("Active");
+      expect(pageText()).toContain("2026-05-01");
+      expect(pageText()).toContain("Available");
       expect(buttonByText("Create")).toBeUndefined();
     });
 
@@ -211,8 +237,8 @@ describe("Feature 7 — Driver Crud", () => {
 
       await clickButton("+ New driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
-      setControlValue(inputByLabel(/expiration/i), "05/2026");
-      setControlValue(inputByLabel(/availability/i), "available");
+      setControlValue(inputByLabel(/expiration/i), "2026-05-01");
+      await chooseOption(/availability/i, "available");
       await flushPromises();
 
       await clickButton("Create");
@@ -226,8 +252,8 @@ describe("Feature 7 — Driver Crud", () => {
 
       await clickButton("+ New driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
-      setControlValue(inputByLabel(/license status/i), "active");
-      setControlValue(inputByLabel(/availability/i), "available");
+      await chooseOption(/license status/i, "active");
+      await chooseOption(/availability/i, "available");
       await flushPromises();
 
       await clickButton("Create");
@@ -241,8 +267,8 @@ describe("Feature 7 — Driver Crud", () => {
 
       await clickButton("+ New driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
-      setControlValue(inputByLabel(/license status/i), "active");
-      setControlValue(inputByLabel(/expiration/i), "05/2026");
+      await chooseOption(/license status/i, "active");
+      setControlValue(inputByLabel(/expiration/i), "2026-05-01");
       await flushPromises();
 
       await clickButton("Create");
@@ -257,9 +283,9 @@ describe("Feature 7 — Driver Crud", () => {
       await clickButton("+ New driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
       setControlValue(inputByLabel(/driver\s*_?id/i), "abc");
-      setControlValue(inputByLabel(/license status/i), "active");
-      setControlValue(inputByLabel(/expiration/i), "05/2026");
-      setControlValue(inputByLabel(/availability/i), "available");
+      await chooseOption(/license status/i, "active");
+      setControlValue(inputByLabel(/expiration/i), "2026-05-01");
+      await chooseOption(/availability/i, "available");
       await flushPromises();
 
       await clickButton("Create");
@@ -311,19 +337,19 @@ describe("Feature 7 — Driver Crud", () => {
       row.querySelector('[aria-label="Edit driver"]').click();
       await flushPromises();
 
-      const licenseStatus = inputByLabel(/license status/i);
-      expect(licenseStatus.value).toBe("suspended");
-      setControlValue(licenseStatus, "active");
+      const licenseStatus = fieldByLabel(/license status/i);
+      expect(licenseStatus.textContent).toContain("suspended");
+      await chooseOption(/license status/i, "active");
       await flushPromises();
 
       await clickButton("Save");
 
       expect(apiClient.put).toHaveBeenCalled();
       const [url, body] = apiClient.put.mock.calls[0];
-      expect(String(url)).toContain("vehicle-t3/1");
+      expect(String(url)).toContain("drivers/1");
       expect(body.license_status).toBe("active");
-      expect(pageText()).toContain("active");
-      expect(rowForDriver(1).textContent).not.toContain("suspended");
+      expect(pageText()).toContain("Active");
+      expect(rowForDriver(1).textContent).not.toContain("Suspended");
     });
 
     it("Admin deletes a driver", async () => {
@@ -347,7 +373,7 @@ describe("Feature 7 — Driver Crud", () => {
       await flushPromises();
 
       expect(apiClient.delete).toHaveBeenCalled();
-      expect(String(apiClient.delete.mock.calls[0][0])).toContain("vehicle-t3/1");
+      expect(String(apiClient.delete.mock.calls[0][0])).toContain("drivers/1");
       expect(rowForDriver(1)).toBeUndefined();
     });
   });
@@ -373,7 +399,7 @@ describe("Feature 7 — Driver Crud", () => {
           {
             driver_id: 1,
             license_status: "active",
-            license_exp_date: "08/2030",
+            license_exp_date: "08/1999",
             availability: "available",
           },
         ],

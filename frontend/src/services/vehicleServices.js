@@ -2,39 +2,39 @@ import apiClient from "./services.js";
 
 export default {
   getVehicles() {
-    return apiClient.get("vehicle-t3/vehicles/");
+    return apiClient.get("vehicles/");
   },
 
   getVehicle(vin) {
-    return apiClient.get(`vehicle-t3/vehicles/${vin}`);
+    return apiClient.get(`vehicles/${vin}`);
   },
 
   createVehicle(vehicle) {
-    return apiClient.put("vehicle-t3/vehicles/", vehicle);
+    return apiClient.put("vehicles/", vehicle);
   },
 
   updateVehicle(vin, vehicle) {
-    return apiClient.post(`vehicle-t3/vehicles/${vin}`, vehicle);
+    return apiClient.post(`vehicles/${vin}`, vehicle);
   },
 
   deleteVehicle(vin) {
-    return apiClient.delete(`vehicle-t3/vehicles/${vin}`);
+    return apiClient.delete(`vehicles/${vin}`);
   },
 
   getFuels() {
-    return apiClient.get("vehicle-t3/fuels/");
+    return apiClient.get("fuels/");
   },
 
   createFuel(fuel) {
-    return apiClient.post("vehicle-t3/fuels/", fuel);
+    return apiClient.post("fuels/", fuel);
   },
 
   getMaintenanceInfo(make, model, year) {
-    return apiClient.get("vehicle-t3/maintenance-info", { params: { make, model, year } });
+    return apiClient.get("maintenance-info", { params: { make, model, year } });
   },
 
   createMaintenanceInfo(info) {
     const { make, model, year } = info;
-    return apiClient.put("vehicle-t3/maintenance-info", info, { params: { make, model, year } });
+    return apiClient.put("maintenance-info", info, { params: { make, model, year } });
   },
 };

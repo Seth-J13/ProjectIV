@@ -1,5 +1,6 @@
 import db from "../models/index.js";
 import logger from "../config/logger.js";
+import { isRequestActive } from "./request.controller.js";
 
 const exports = {};
 
@@ -17,8 +18,27 @@ function required(field) {
 exports.findRequestsByVehicle = async (req, res) => {
   try {
     const vehicleId = text(req.params.vehicle_id);
-    const rows = await db.request.findAll({ where: { vehicle_id: vehicleId } });
-    return res.send(rows);
+    const rows = await db.request.findAll({ where: { vehicleId } });
+    const presented = [];
+
+    for (const row of rows) {
+      const plain = row.toJSON();
+      const active = isRequestActive(plain.startDate, plain.startTime, plain.endDate, plain.endTime);
+
+      if (plain.currentlyActive !== active) {
+        await row.update({ currentlyActive: active });
+        plain.currentlyActive = active;
+      }
+
+      presented.push({
+        ...plain,
+        request_id: plain.requestId,
+        requester_id: plain.requesterId,
+        vehicle_id: plain.vehicleId,
+      });
+    }
+
+    return res.send(presented);
   } catch (error) {
     logger.error(`findRequestsByVehicle failed: ${error.message}`);
     return res.status(500).send({ message: "Could not retrieve requests." });
@@ -71,10 +91,8 @@ exports.createNote = async (req, res) => {
       text: noteText,
       maintenance_request: req.body?.maintenance_request !== false,
       request_id: requestId,
-      name: text(req.body?.name) || null,
+      created_by: req.user?.id ?? null,
       date: req.body?.date || new Date().toISOString().slice(0, 10),
-      submitted_when: text(req.body?.submitted_when) || null,
-      type: text(req.body?.type) || "Maintenance",
     });
 
     return res.status(201).send({
@@ -86,10 +104,7 @@ exports.createNote = async (req, res) => {
       description: created.text,
       request_id: created.request_id,
       maintenance_request: created.maintenance_request,
-      name: created.name,
       date: created.date,
-      submitted_when: created.submitted_when,
-      type: created.type,
     });
   } catch (error) {
     logger.error(`createNote failed: ${error.message}`);
@@ -117,10 +132,7 @@ exports.updateNote = async (req, res) => {
     await note.update({
       subject,
       text: noteText,
-      name: text(req.body?.name) || note.name,
       date: req.body?.date || note.date,
-      submitted_when: text(req.body?.submitted_when) || note.submitted_when,
-      type: text(req.body?.type) || note.type,
       maintenance_request:
         req.body?.maintenance_request == null ? note.maintenance_request : !!req.body.maintenance_request,
     });
@@ -132,13 +144,43 @@ exports.updateNote = async (req, res) => {
   }
 };
 
+function sameUser(left, right) {
+  return left != null && right != null && Number(left) === Number(right);
+}
+
+function canDeleteMaintenanceNote(user, note, request) {
+  if (user?.role === "admin" || sameUser(note.created_by, user?.id)) {
+    return true;
+  }
+
+  if (user?.role !== "maintenance") {
+    return false;
+  }
+
+  const maintenanceNote = note.maintenance_request === true || note.maintenance_request === 1;
+  if (!maintenanceNote || request?.requestType !== "maintenance") {
+    return false;
+  }
+
+  return sameUser(request.requesterId, user.id) || sameUser(request.driverId, user.id);
+}
+
 exports.deleteNote = async (req, res) => {
   try {
     const noteId = Number(req.params.note_id);
-    const deleted = await db.note.destroy({ where: { note_id: noteId } });
-    if (!deleted) {
+    const note = await db.note.findByPk(noteId);
+    if (!note) {
       return res.status(404).send({ message: `Note with id=${noteId} not found.` });
     }
+
+    const requestRow =
+      note.request_id == null ? null : await db.request.findOne({ where: { requestId: note.request_id } });
+    if (!canDeleteMaintenanceNote(req.user, note, requestRow)) {
+      return res.status(403).send({ message: "Please contact a system administrator for assistance." });
+    }
+
+    await db.noteImage.destroy({ where: { note_id: noteId } });
+    await note.destroy();
     return res.send({ message: "Successfully deleted maintenance note." });
   } catch (error) {
     logger.error(`deleteNote failed: ${error.message}`);
