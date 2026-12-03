@@ -130,9 +130,9 @@
 - **FR-010**: System **MUST** display a vehicle's images if at least one is available from the `VehicleImages` table
 - **FR-011**: System **MUST** use `Confirm Create New Maintenance Info` component
 - **FR-012**: System **MUST** use `Confirm Create New Fuel Type` component
-- **FR-013**: System **MUST** support `vehicle_kind` of `car` (default) or `equipment` (golf carts and similar)
-- **FR-014**: For `car`, System **MUST** require `make`, `model`, and `tag_exp_month`. For `equipment`, those fields and `license_plate_num` **MAY** be empty
-- **FR-015**: When `equipment` has no make/model, the list **MUST** show make as `Equipment` and model as the VIN. Maintenance-info lookup/create for that case **MUST** use make `Equipment` and model equal to the VIN
+- **FR-013**: System **MUST** support `vehicle_kind` of `car` (default) or `equipment`. The form toggle labels these `Car` and `Utility Vehicles`
+- **FR-014**: For both `car` and `equipment`, System **MUST** require `vin`, `make`, `model`, and `year`. For `car`, System **MUST** also require `tag_exp_month`. For `equipment`, `license_plate_num` and `tag_exp_month` **MAY** be empty. `license_plate_num` **MAY** be empty for `car`
+- **FR-015**: Create and update **MUST** reject a missing `make` or `model` for both kinds. Maintenance-info lookup **MUST** use the entered make, model, and year. A stored `equipment` row that already has a blank make or model **MUST** still list make as `Equipment` and model as the VIN
 - **FR-016**: Invalid Add/Edit input **MUST** show the form alert `An error occured processing your form.` and **MUST** show field-level messages naming what to fix
 
 ---
@@ -155,13 +155,13 @@
 
 - **Empty required field**
   - Top `</v-alert>` with `An error occured processing your form.` plus inline field messages (e.g. `Make is required.`, `VIN must be exactly 17 digits.`)
-  - Required set depends on `vehicle_kind` (`car` vs `equipment`)
+  - Both kinds require VIN, make, model, and year. `car` also requires tag expiration. `equipment` may omit license and tag expiration
 
 - **Duplicate Inputs**
   - Throw `400`/`409` restapi error and show the server `message` on the form or page alert
 
-- **Equipment without OEM identity**
-  - Golf carts and similar may omit make, model, license, and tag expiration; VIN, year, area, and purchase date remain required
+- **Stored equipment without make or model**
+  - Existing rows may still have a blank make or model. The list shows make `Equipment` and model equal to the VIN. New creates and updates must include make and model
 
 ## Success Criteria
 
@@ -312,6 +312,9 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
     - `Fuel Type` - Combo box
     - `Fuel Capacity` - Stepper
     - `Recommended Tire PSI` - Stepper
+  - Vehicle type toggle: `Car` (`car`) and `Utility Vehicles` (`equipment`)
+  - Both kinds require VIN, make, model, and year. Tag expiration is required for `car` and may be blank for `equipment`. License may be blank for both
+  - When a maintenance profile already exists for the entered make, model, and year, the services alert says `A maintenance profile already exists for this make/model/year.`
 
 **Image**
 
@@ -399,15 +402,25 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - **And** the form shows a field-level message naming what to fix
 - **And** a no API request is sent
 
-#### Scenario: Admin creates equipment without make, model, license, or tag
+#### Scenario: Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag
 
 - **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
-- **And** I chose `vehicle_kind` `equipment`
-- **And** I filled VIN, year, area, purchase date, and service defaults when needed
-- **And** I left make, model, license, and tag expiration empty
+- **And** I chose `Utility Vehicles` (`vehicle_kind` `equipment`)
+- **And** I filled VIN, make, model, year, area, purchase date, and service defaults when needed
+- **And** I left license and tag expiration empty
 - **When** I complete create (including maintenance-info confirm when required)
 - **Then** the vehicle is created with `vehicle_kind` `equipment`
-- **And** maintenance-info for a blank make/model uses make `Equipment` and model equal to the VIN
+- **And** maintenance-info uses the entered make, model, and year
+
+#### Scenario: Admin submits a utility vehicle without a make
+
+- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **And** I chose `Utility Vehicles` (`vehicle_kind` `equipment`)
+- **And** I left make empty
+- **When** I click the `Add Vehicle` button
+- **Then** the form shows `Make is required.`
+- **And** no API request is sent
+- **And** a create request that omits make returns `400` with `make is required`
 
 #### Scenario: User inputs valid information into the `Add Vehicle` modal but a record already exists
 
@@ -813,7 +826,8 @@ Each scenario above must map to at least one automated test.
 | US-4.1  | User inputs a `fuel type` into the combobox that doesn't exist                                                                    | `backend/tests/vehicles.test.js` | `it("User inputs a `fuel type` into the combobox that doesn't exist")`                                                                    |
 | US-4.1  | User inputs valid information into the `Add Vehicle` modal                                                                        | `backend/tests/vehicles.test.js` | `it("User inputs valid information into the `Add Vehicle` modal")`                                                                        |
 | US-4.1  | User inputs invalid information into `Add Vehicle` modal                                                                          | `frontend/tests/Vehicle.test.js` | `it("User inputs invalid information into `Add Vehicle` modal")`                                                                          |
-| US-4.1  | Admin creates equipment without make, model, license, or tag                                                                      | `frontend/tests/Vehicle.test.js` | `it("Admin creates equipment without make, model, license, or tag")`                                                                      |
+| US-4.1  | Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag                                        | `frontend/tests/Vehicle.test.js` | `it("Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag")`                                          |
+| US-4.1  | Admin submits a utility vehicle without a make                                                                                    | `backend/tests/vehicles.test.js` | `it("Admin submits a utility vehicle without a make")`                                                                                    |
 | US-4.1  | User inputs valid information into the `Add Vehicle` modal but a record already exists                                            | `backend/tests/vehicles.test.js` | `it("User inputs valid information into the `Add Vehicle` modal but a record already exists")`                                            |
 | US-4.2  | User clicks the add button                                                                                                        | `frontend/tests/Vehicle.test.js` | `it("User clicks the add button")`                                                                                                        |
 | US-4.2  | User inputs a `make`, `model`, and `year` into the comboboxes that doesn't exist                                                  | `frontend/tests/Vehicle.test.js` | `it("User inputs a `make`, `model`, and `year` into the comboboxes that doesn't exist")`                                                  |

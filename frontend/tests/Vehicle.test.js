@@ -301,17 +301,21 @@ describe("Feature 4 — Vehicle CRUD", () => {
       expect(wrapper.vm.showVehicleDialog).toBe(false);
     });
 
-    it("Admin creates equipment without make, model, license, or tag", async () => {
+    it("Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag", async () => {
       await mountVehicle("admin");
       vehicleApi.getMaintenanceInfo.mockImplementation(notFound);
       await openAddModal();
-      await clickIn("#vehicle-dialog", "Equipment (golf cart, etc.)");
+      await clickIn("#vehicle-dialog", "Utility Vehicles");
       await setModal({
         VIN: "66666666666666666",
+        Make: "Club Car",
+        Model: "Precedent",
         Year: 2020,
         Area: 1,
         "Purchase Date": "2020-01-01",
-        "Fuel Type": "Electric",
+        License: "",
+        "Tag Expiration Month": "",
+        "Fuel Type": "87 Octane",
         "Fuel Capacity": 0,
         "Recommended Tire PSI": 20,
       });
@@ -322,8 +326,8 @@ describe("Feature 4 — Vehicle CRUD", () => {
 
       expect(vehicleApi.createMaintenanceInfo).toHaveBeenCalledWith(
         expect.objectContaining({
-          make: "Equipment",
-          model: "66666666666666666",
+          make: "Club Car",
+          model: "Precedent",
           year: 2020,
         })
       );
@@ -331,13 +335,33 @@ describe("Feature 4 — Vehicle CRUD", () => {
         expect.objectContaining({
           vin: "66666666666666666",
           vehicle_kind: "equipment",
-          make: null,
-          model: null,
+          make: "Club Car",
+          model: "Precedent",
+          year: 2020,
           license_plate_num: null,
           tag_exp_month: null,
           area_id: 1,
         })
       );
+    });
+
+    it("Admin submits a utility vehicle without a make", async () => {
+      await mountVehicle("admin");
+      await openAddModal();
+      await clickIn("#vehicle-dialog", "Utility Vehicles");
+      await setModal({
+        VIN: "66666666666666666",
+        Make: "",
+        Model: "Precedent",
+        Year: 2020,
+        Area: 1,
+        "Purchase Date": "2020-01-01",
+      });
+      await submitAdd();
+
+      expect(modal("#vehicle-dialog").text()).toContain("Make is required.");
+      expect(vehicleApi.createVehicle).not.toHaveBeenCalled();
+      expect(vehicleApi.createMaintenanceInfo).not.toHaveBeenCalled();
     });
 
     it("User inputs valid information into the `Add Vehicle` modal but a record already exists", async () => {

@@ -210,7 +210,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       expect(res.body.message).toBe("Successfully created vehicle.");
     });
 
-    it("Admin creates equipment without make, model, license, or tag", async () => {
+    it("Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag", async () => {
       const admin = await authHeader("admin", "admin41eq");
       const res = await request(app)
         .put(`${BASE}/vehicles/`)
@@ -218,6 +218,8 @@ describe("Feature 4 — Vehicle CRUD", () => {
         .send({
           vin: "66666666666666666",
           vehicle_kind: "equipment",
+          make: "Club Car",
+          model: "Precedent",
           year: 2020,
           purchased_date: "2020-01-01",
           area_id: 5,
@@ -231,11 +233,31 @@ describe("Feature 4 — Vehicle CRUD", () => {
       const created = listed.body.vehicles.find((row) => row.vin === "66666666666666666");
       expect(created).toMatchObject({
         vehicle_kind: "equipment",
-        make: null,
-        model: null,
+        make: "Club Car",
+        model: "Precedent",
+        year: 2020,
         license_plate_num: null,
         tag_exp_month: null,
       });
+    });
+
+    it("Admin submits a utility vehicle without a make", async () => {
+      const admin = await authHeader("admin", "admin41eqb");
+      const res = await request(app)
+        .put(`${BASE}/vehicles/`)
+        .set(admin)
+        .send({
+          vin: "77777777777777777",
+          vehicle_kind: "equipment",
+          model: "Precedent",
+          year: 2020,
+          purchased_date: "2020-01-01",
+          area_id: 5,
+          available: 1,
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe("make is required");
     });
 
     it("User inputs valid information into the `Add Vehicle` modal but a record already exists", async () => {
