@@ -309,16 +309,17 @@ onBeforeUnmount(() => {
   <section class="notes-list">
     <h2 v-if="title" class="text-h6 mb-2">{{ title }}</h2>
     <v-text-field v-if="mode === 'list'" v-model="search" label="Search" />
-    <v-btn
-      v-if="mode === 'embed' && allowCreate && showCreate"
-      color="primary"
-      variant="elevated"
-      class="oc-cta mb-3"
-      type="button"
-      @click="openAdd"
-    >
-      + New Note
-    </v-btn>
+    <div v-if="mode === 'embed' && allowCreate && showCreate" class="d-flex justify-end mb-3">
+      <v-btn
+        color="primary"
+        variant="elevated"
+        class="oc-cta"
+        type="button"
+        @click="openAdd"
+      >
+        + New Note
+      </v-btn>
+    </div>
     <v-alert v-if="errorMessage" type="error" class="mb-3">{{ errorMessage }}</v-alert>
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-3" />
     <p v-if="!loading && visible.length === 0">No notes.</p>
