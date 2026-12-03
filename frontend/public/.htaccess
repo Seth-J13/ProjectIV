@@ -13,9 +13,11 @@
 </IfModule>
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
+  # App is served under /seiv2026/p4/t3/ (see frontend/vite.config.js base).
+  # Absolute /index.html rewrites to the Apache document root and breaks deep links.
+  RewriteBase /seiv2026/p4/t3/
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+  RewriteRule . index.html [L]
 </IfModule>
