@@ -873,7 +873,7 @@ async function removeFuel(fuel) {
         <v-card-text>Confirm Completion?</v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelComplete">cancel</v-btn>
+          <v-btn color="secondary" variant="text" type="button" @click="cancelComplete">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -882,7 +882,7 @@ async function removeFuel(fuel) {
             :loading="saving"
             @click="confirmComplete"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -908,7 +908,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeMileage">cancel</v-btn>
+          <v-btn color="secondary" variant="text" type="button" @click="closeMileage">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -917,7 +917,7 @@ async function removeFuel(fuel) {
             :loading="saving"
             @click="submitMileage"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -1035,7 +1035,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">cancel</v-btn>
+          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -1043,7 +1043,7 @@ async function removeFuel(fuel) {
             type="button"
             @click="saveInfo"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -1060,7 +1060,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">cancel</v-btn>
+          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -1068,7 +1068,7 @@ async function removeFuel(fuel) {
             type="button"
             @click="confirmFuelType"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
