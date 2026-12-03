@@ -42,7 +42,7 @@
 **So that** I can replace incorrect `VehicleImages`.
 
 **Priority:** P1
-**Independent test:** On the add or edit vehicle form, the **X** on a `VehicleImage` inside the **Vehicle Images** `ImagesContainer` colors what is beneath it in negative color, and pressing it `DELETE`s that image only and refreshes the grid without a page reload; pressing **X** on the expanded image closes the overlay.
+**Independent test:** On the add or edit vehicle form, the **Delete** icon on a `VehicleImage` inside the **Vehicle Images** `ImagesContainer` colors what is beneath it in negative color, and pressing it `DELETE`s that image only and refreshes the grid without a page reload; pressing **X** on the expanded image closes the overlay.
 **Acceptance scenarios:** see ### US-11.3 under Acceptance Criteria
 
 ### US-11.4: See NoteImage on Note details
@@ -72,7 +72,7 @@
 **So that** I can replace incorrect `NoteImages`.
 
 **Priority:** P1
-**Independent test:** In `NoteForm.vue` in **Add** or **Edit** mode, **X** on a `NoteImage` inside `ImagesContainer` colors what is beneath it in negative color; pressing **X** `DELETE`s that `NoteImage` only and the grid refreshes without a page reload.
+**Independent test:** In `NoteForm.vue` in **Add** or **Edit** mode, the **Delete** icon on a `NoteImage` inside `ImagesContainer` colors what is beneath it in negative color; pressing it `DELETE`s that `NoteImage` only and the grid refreshes without a page reload.
 **Acceptance scenarios:** see ### US-11.6 under Acceptance Criteria
 
 ### US-11.7: See VehicleImage on Request Form
@@ -112,7 +112,7 @@
 **So that** I can replace incorrect `AreaImages`.
 
 **Priority:** P1
-**Independent test:** In `AreaForm.vue` in **Add** or **Edit** mode, **X** on an `AreaImage` inside `ImagesContainer` colors what is beneath it in negative color; pressing **X** `DELETE`s that `AreaImage` only and the grid refreshes without a page reload.
+**Independent test:** In `AreaForm.vue` in **Add** or **Edit** mode, the **Delete** icon on an `AreaImage` inside `ImagesContainer` colors what is beneath it in negative color; pressing it `DELETE`s that `AreaImage` only and the grid refreshes without a page reload.
 **Acceptance scenarios:** see ### US-11.10 under Acceptance Criteria
 
 ### US-11.11: See AreaImage on Request Form
@@ -400,7 +400,8 @@ imagesDetails contained inside imagesContainer and imagesBox
 - Primary action: Press left arrow and right arrow to navigate through list of images inside component. Press on image to expand it in center of screen. Press `X` on expanded image (or press outside it) to close. Use class `oc-cta` on whole container (per [ui-style-system.mdc](../.cursor/rules/ui-style-system.mdc)).
 - Wrap `[type]Images` in a L/R navigable list. The items below hold no text, labels are just the names of the elements:
   - **Image Content** -- The image rendered inside the square container; clicking on **Image Content** opens a larger modal overlaying the screen with an expanded version of the selected `[type]Image`. Remove options from context menu related to saving the image.
-  - **X** -- An `X` in the top-right corner of each image container coloring anything beneath it in negative color so it contrasts strongly and is easy to find. Only shown on expanded images or **if** the parent **ImagesDetails** component is embedded in an entity's creation/editing form/modal. Pressing this on the expanded `[type]Image` modal closes that modal. Pressing this on an image inside the **Image Content** sends a `DELETE` request for that image **only** if this component is embedded in an **ImagesContainer** on the entity's edit/add form/page (for example, `NoteImages` on `NoteForm.vue` in **Add** or **Edit** mode, `VehicleImages` on the add or edit vehicle form, and `AreaImages` on `AreaForm.vue`).
+  - **Delete** -- An `mdi-delete` icon in the top-right corner of each image inside an **ImagesContainer** on an add or edit form, coloring anything beneath it in negative color so it contrasts strongly. Pressing it sends a `DELETE` request for that image only (`NoteImages` on `NoteForm.vue`, `VehicleImages` on the add or edit vehicle form, and `AreaImages` on the area form).
+  - **X** -- An `X` in the top-right corner of an expanded image, coloring anything beneath it in negative color. Pressing it closes the expanded image and does not delete it.
   - **<** -- A `<` vertical-center and horizontal-left of each expanded image coloring anything beneath it in negative color so it contrasts strongly and is easy to find. Pressing this navigates to the previous image in the list (unless it's the 0th index).
   - **>** -- A `>` vertical-center and horizontal-right of each expanded image coloring anything beneath it in negative color so it contrasts strongly and is easy to find. Pressing this navigates to the next image in the list (unless it's the final index).
 
@@ -584,12 +585,12 @@ This feature uses different image tables where each entry has a foreign key to t
 
 **Given** I am an authenticated user with the `admin` or `maintenance` role viewing a `VehicleImage` inside the **Vehicle Images** `ImagesContainer` on the add or edit vehicle form
 **When** the image is shown
-**Then** **X** appears in its top-right corner and colors what is beneath it in negative color.
+**Then** a **Delete** icon appears in its top-right corner and colors what is beneath it in negative color.
 
 #### Scenario: Delete one vehicle image
 
-**Given** **X** is shown on a `VehicleImage` inside that `ImagesContainer`
-**When** I press **X**
+**Given** a **Delete** icon is shown on a `VehicleImage` inside that `ImagesContainer`
+**When** I press **Delete**
 **Then** a `DELETE /vehicle-t3/vehicleimage/:id` is sent for that image only
 **And** I receive `204` with an empty body
 **And** that image is gone from the grid
@@ -707,8 +708,8 @@ This feature uses different image tables where each entry has a foreign key to t
 #### Scenario: Delete a note image from the note form
 
 **Given** I am an authenticated user viewing `NoteForm.vue` in **Add** or **Edit** mode for a `note` I am creating or that I created
-**When** I press **X** on a `NoteImage` inside the `ImagesContainer`
-**Then** **X** colors what is beneath it in negative color
+**When** I press **Delete** on a `NoteImage` inside the `ImagesContainer`
+**Then** the **Delete** icon colors what is beneath it in negative color
 **And** a `DELETE /vehicle-t3/noteimage/:id` is sent for that image only
 **And** I receive `204` with an empty body
 **And** the grid refreshes without a page reload.
@@ -833,8 +834,8 @@ This feature uses different image tables where each entry has a foreign key to t
 #### Scenario: Delete one area image
 
 **Given** I am an authenticated user with the `admin` or `maintenance` role viewing `AreaForm.vue` in **Add** or **Edit** mode
-**When** I press **X** on an `AreaImage` inside the `ImagesContainer`
-**Then** **X** colors what is beneath it in negative color
+**When** I press **Delete** on an `AreaImage` inside the `ImagesContainer`
+**Then** the **Delete** icon colors what is beneath it in negative color
 **And** a `DELETE /vehicle-t3/areaimage/:id` is sent for that image only
 **And** I receive `204` with an empty body
 **And** the grid refreshes without a page reload.
