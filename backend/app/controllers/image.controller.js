@@ -47,26 +47,6 @@ function kindOf(type) {
   return KINDS[type] ?? null;
 }
 
-async function parentExists(type, parentId) {
-  if (parentId == null) {
-    return false;
-  }
-
-  if (type === "note") {
-    return (await db.note.findByPk(parentId)) != null;
-  }
-
-  if (type === "vehicle") {
-    return (await db.vehicle.findByPk(parentId)) != null;
-  }
-
-  if (type === "area") {
-    return (await db.area.findByPk(parentId)) != null;
-  }
-
-  return false;
-}
-
 function parentValue(type, value) {
   if (value == null || value === "") {
     return null;
@@ -339,18 +319,19 @@ exports.findByParent = (type) => async (req, res) => {
 
     const parentId = parentValue(type, req.params.parentId);
     const kind = kindOf(type);
+    const rows = parentId == null
+      ? []
+      : await kind.model().findAll({
+          where: { [kind.field]: parentId },
+          order: [
+            ["date", "DESC"],
+            ["id", "DESC"],
+          ],
+        });
 
-    if (!(await parentExists(type, parentId))) {
+    if (!rows.length) {
       return res.status(404).send({ message: kind.empty });
     }
-
-    const rows = await kind.model().findAll({
-      where: { [kind.field]: parentId },
-      order: [
-        ["date", "DESC"],
-        ["id", "DESC"],
-      ],
-    });
 
     return res.status(200).send(rows.map((row) => imageView(type, row)));
   } catch (error) {

@@ -6,8 +6,8 @@ import request from "supertest";
 import app from "../server.js";
 import db from "../app/models/index.js";
 
-const NOTES = "/api/notes";
-const SERVICE_LOGS = "/api/vehicle-service-logs/";
+const NOTES = "/vehicle-t3/notes";
+const SERVICE_LOGS = "/api/vehicle-t3/vehicle-service-logs/";
 const MALFORMED = {
   message: "Malformed request. Please make sure everything in the form is properly formatted!",
 };

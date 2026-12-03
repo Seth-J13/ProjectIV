@@ -223,7 +223,7 @@ async function createRequest() {
 
     for (const note of notes) {
       try {
-        const createdNote = await apiClient.post("/notes/", {
+        const createdNote = await apiClient.post("/vehicle-t3/notes/", {
           reason: note.reason,
           text: note.text,
           request_id: requestId,
@@ -232,7 +232,7 @@ async function createRequest() {
         const noteId = createdNote.data?.note_id ?? createdNote.data?.id;
 
         for (const item of note.images || []) {
-          await apiClient.post("/note-images/", {
+          await apiClient.post("/vehicle-t3/noteimage/", {
             image: item.image,
             note_id: noteId,
           });

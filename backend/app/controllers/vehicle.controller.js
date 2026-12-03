@@ -46,12 +46,10 @@ function validateYear(year) {
 }
 
 function normalizeVehicleBody(body = {}) {
-  const kind = text(body.vehicle_kind).toLowerCase() === "equipment" ? "equipment" : "car";
   return {
     vin: text(body.vin),
-    vehicle_kind: kind,
-    make: text(body.make) || null,
-    model: text(body.model) || null,
+    make: text(body.make),
+    model: text(body.model),
     year: body.year == null || body.year === "" ? null : Number(body.year),
     purchased_date: parseDate(body.purchased_date),
     color: body.color == null || body.color === "" ? null : text(body.color),
@@ -85,22 +83,6 @@ function validateVehiclePayload(payload, { requireVin = true } = {}) {
     if (value === null || value === undefined || value === "") {
       return missingFieldMessage(field);
     }
-  }
-
-  if (payload.vehicle_kind === "car") {
-    for (const field of CAR_REQUIRED) {
-      const value = payload[field];
-      if (value === null || value === undefined || value === "") {
-        return missingFieldMessage(field);
-      }
-    }
-  }
-
-  if (payload.make && String(payload.make).length > 30) {
-    return "make must be 30 characters or fewer";
-  }
-  if (payload.model && String(payload.model).length > 65) {
-    return "model must be 65 characters or fewer";
   }
 
   if (requireVin && !/^\d{17}$/.test(payload.vin)) {
@@ -229,7 +211,6 @@ exports.update = async (req, res) => {
     }
 
     await existing.update({
-      vehicle_kind: payload.vehicle_kind,
       make: payload.make,
       model: payload.model,
       year: payload.year,

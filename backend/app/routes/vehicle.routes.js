@@ -42,9 +42,9 @@ router.put("/maintenance-info", ...guard, vehicleController.createMaintenanceInf
 router.post("/maintenance-info/", ...guard, maintenanceController.createMaintenanceInfoPost);
 router.put("/maintenance-infos", ...guard, maintenanceController.updateMaintenanceInfo);
 
-router.get("/area-choices", ...guard, vehicleController.findAreas);
+router.get("/areas/", ...guard, vehicleController.findAreas);
 
-router.get("/vehicles/:vehicle_id/requests", ...guard, maintenanceController.findRequestsByVehicle);
+router.get("/requests/:vehicle_id", ...guard, maintenanceController.findRequestsByVehicle);
 router.get("/notes/:request_id", ...guard, maintenanceController.findNotesByRequest);
 router.post("/notes/", ...guard, maintenanceController.createNote);
 router.put("/notes/:note_id", ...guard, maintenanceController.updateNote);

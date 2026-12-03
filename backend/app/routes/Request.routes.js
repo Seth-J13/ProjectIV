@@ -4,9 +4,9 @@ import { authenticate } from "../authorization/authorization.js";
 
 const router = Router();
 
-router.get("/vehicle-choices", authenticate, requests.findVehicles);
-router.get("/driver-choices", authenticate, requests.findDrivers);
-router.get("/destination-choices", authenticate, requests.findDestinations);
+router.get("/vehicles", authenticate, requests.findVehicles);
+router.get("/drivers", authenticate, requests.findDrivers);
+router.get("/destinations", authenticate, requests.findDestinations);
 router.get("/requests", authenticate, requests.findAll);
 router.get("/requests/:requestId", authenticate, requests.findOne);
 router.post("/requests", authenticate, requests.create);

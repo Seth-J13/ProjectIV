@@ -327,16 +327,16 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - Header: `Confirm Add New Maintenance Info?`
 - Display: `Do you want to create a new maintenance info of {make}, {model}, and {year}?`
 - Buttons
-  - `Cancel` button
-  - `Confirm` button
+  - `cancel` button
+  - `confirm` button
 
-**Confirm Add New Fuel Type Modal Component**
+**Confirm Add New Maintenance Info Modal Component**
 
-- Header: `Confirm Add New Fuel Type?`
+- Header: `Confirm Add New Maintenance Info?`
 - Display: `Do you want to create a new fuel type of {fuel_type}?`
 - Buttons
-  - `Cancel` button
-  - `Confirm` button
+  - `cancel` button
+  - `confirm` button
 
 ---
 
@@ -399,7 +399,6 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - **And** I have incorrectly inputted values into the form
 - **When** I click the `Add Vehicle` button
 - **Then** a `</v-alert>` pops up saying `An error occured processing your form.`
-- **And** the form shows a field-level message naming what to fix
 - **And** a no API request is sent
 
 #### Scenario: Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag

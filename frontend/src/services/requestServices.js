@@ -6,15 +6,15 @@ const requestServices = {
   },
 
   findVehicles() {
-    return apiClient.get("/vehicle-choices");
+    return apiClient.get("/vehicles");
   },
 
   findDrivers() {
-    return apiClient.get("/driver-choices");
+    return apiClient.get("/drivers");
   },
 
   findDestinations() {
-    return apiClient.get("/destination-choices");
+    return apiClient.get("/destinations");
   },
 
   create(body) {

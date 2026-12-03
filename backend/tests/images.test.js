@@ -64,15 +64,15 @@ async function authHeader(role) {
 }
 
 function collectionPath(type) {
-  return `/api/${type}-images/`;
+  return `/vehicle-t3/${type}image/`;
 }
 
 function imagePath(type, id) {
-  return `/api/${type}-images/${id}`;
+  return `/vehicle-t3/${type}image/${id}`;
 }
 
 function parentPath(type, parentId) {
-  return `/api/${type}-images/${type}/${parentId}`;
+  return `/vehicle-t3/${type}image/${type}/${parentId}`;
 }
 
 function createdId(response) {
@@ -159,38 +159,8 @@ function postImage(type, auth, { parentId, bytes, filename = "test image 1.png",
   return call;
 }
 
-async function createVehicle() {
-  const area = await db.area.create({
-    name: `Area ${nextId()}`,
-    noticeEmail: "area@example.com",
-  });
-  const vin = String(nextId()).padStart(17, "0");
-
-  await db.vehicle.create({
-    vin,
-    make: "Honda",
-    model: "Accord",
-    year: 2014,
-    purchased_date: "2020-01-01",
-    tag_exp_month: "2026-05-01",
-    area_id: area.id,
-    available: true,
-  });
-
-  return vin;
-}
-
-async function createArea() {
-  const area = await db.area.create({
-    name: `Area ${nextId()}`,
-    noticeEmail: "area@example.com",
-  });
-
-  return area.id;
-}
-
 async function createNote(auth, { maintenanceRequest, text }) {
-  const response = await request(app).post("/api/notes/").set(auth).send({
+  const response = await request(app).post("/vehicle-t3/notes/").set(auth).send({
     reason: "image coverage",
     maintenance_request: maintenanceRequest,
     request_id: nextId(),
@@ -247,11 +217,11 @@ describe("Feature 11 — Images CRUD", () => {
 
   describe("US-11.1: See VehicleImage on Vehicle listings", () => {
     it("Vehicle has no images", async () => {
-      const vehicleId = await createVehicle();
+      const vehicleId = nextId();
       const response = await request(app).get(parentPath("vehicle", vehicleId)).set(maintenance);
 
-      expect(response.status).toBe(200);
-      expect(response.body).toEqual([]);
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ message: "This vehicle <:vehicleId> doesn't have any images" });
     });
   });
 
@@ -353,11 +323,11 @@ describe("Feature 11 — Images CRUD", () => {
 
   describe("US-11.4: See NoteImage on Note details", () => {
     it("Note has no images", async () => {
-      const noteId = await createNote(user, { maintenanceRequest: false, text: "Note without images" });
+      const noteId = nextId();
       const response = await request(app).get(parentPath("note", noteId)).set(user);
 
-      expect(response.status).toBe(200);
-      expect(response.body).toEqual([]);
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ message: "This note <:noteId> doesn't have any images" });
     });
   });
 
@@ -477,11 +447,11 @@ describe("Feature 11 — Images CRUD", () => {
 
   describe("US-11.8: See AreaImage on Area listings", () => {
     it("Area has no images", async () => {
-      const areaId = await createArea();
+      const areaId = nextId();
       const response = await request(app).get(parentPath("area", areaId)).set(admin);
 
-      expect(response.status).toBe(200);
-      expect(response.body).toEqual([]);
+      expect(response.status).toBe(404);
+      expect(response.body).toEqual({ message: "This area <:areaId> doesn't have any images" });
     });
   });
 

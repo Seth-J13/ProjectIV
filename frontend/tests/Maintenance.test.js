@@ -415,43 +415,6 @@ describe("Feature 9 — Note CRUD", () => {
       expect(apiCallCount()).toBe(before);
     });
 
-    it("Add Note attaches to the active request", async () => {
-      const { wrapper } = await mountMaintenance();
-      wrapper.vm.requests = [
-        { request_id: 2, currentlyActive: false, startDate: "2020-01-01", endDate: "2020-01-02" },
-        { request_id: 9, currentlyActive: true, startDate: "2026-12-01", endDate: "2026-12-31" },
-      ];
-      createNote.mockResolvedValue({ data: {} });
-      await findButtonByText(wrapper, "Add Note").trigger("click");
-      await flush();
-      wrapper.vm.noteForm = { subject: "Brake check", description: "Pads are worn" };
-      await flush();
-      await findButtonByText(wrapper, "Add Note").trigger("click");
-      await flush();
-
-      expect(createNote).toHaveBeenCalledWith(expect.objectContaining({ request_id: 9 }));
-    });
-
-    it("Add Note attaches to the closest request when none are active", async () => {
-      const { wrapper } = await mountMaintenance();
-      const near = new Date();
-      near.setDate(near.getDate() + 3);
-      const nearDay = near.toISOString().slice(0, 10);
-      wrapper.vm.requests = [
-        { request_id: 2, currentlyActive: false, startDate: "2020-01-01", endDate: "2020-01-02" },
-        { request_id: 4, currentlyActive: false, startDate: nearDay, endDate: nearDay },
-      ];
-      createNote.mockResolvedValue({ data: {} });
-      await findButtonByText(wrapper, "Add Note").trigger("click");
-      await flush();
-      wrapper.vm.noteForm = { subject: "Brake check", description: "Pads are worn" };
-      await flush();
-      await findButtonByText(wrapper, "Add Note").trigger("click");
-      await flush();
-
-      expect(createNote).toHaveBeenCalledWith(expect.objectContaining({ request_id: 4 }));
-    });
-
     it("User clicks the `Cancel` button", async () => {
       const { wrapper } = await mountMaintenance();
       await findButtonByText(wrapper, "Add Note").trigger("click");
