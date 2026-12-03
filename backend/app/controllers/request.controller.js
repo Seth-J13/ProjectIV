@@ -152,11 +152,13 @@ function vehicleView(vehicle) {
     return null;
   }
 
+  const equipment = vehicle.vehicle_kind === "equipment";
+
   return {
     vehicleId: String(vehicle.vin),
     license: vehicle.license_plate_num ?? null,
-    make: vehicle.make,
-    model: vehicle.model,
+    make: vehicle.make || (equipment ? "Equipment" : vehicle.make),
+    model: vehicle.model || (equipment ? String(vehicle.vin) : vehicle.model),
   };
 }
 
