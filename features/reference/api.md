@@ -15,21 +15,21 @@ Flat JSON responses (no `{ success, data }` envelope). Errors are `{ "message": 
 | `POST`   | `/api/logout`                      | Yes (`Bearer` session token)               | Delete the caller's current session                               | Feature 1  |
 | `GET`    | `/api/users`                       | Yes (`Bearer` session token, role `admin`) | List every user's account fields                                  | Feature 3  |
 | `PUT`    | `/api/users/:id`                   | Yes (`Bearer` session token, role `admin`) | Update one user's name, email, and role                           | Feature 3  |
-| `GET`    | `/api/vehicle-t3/vehicles/`        | Yes (`admin` or `maintenance`)             | List all vehicles                                                 | Feature 4  |
-| `GET`    | `/api/vehicle-t3/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Get one vehicle by VIN                                            | Feature 4  |
-| `PUT`    | `/api/vehicle-t3/vehicles/`        | Yes (`admin` or `maintenance`)             | Create a vehicle                                                  | Feature 4  |
-| `POST`   | `/api/vehicle-t3/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Update a vehicle                                                  | Feature 4  |
-| `DELETE` | `/api/vehicle-t3/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Delete a vehicle                                                  | Feature 4  |
-| `GET`    | `/api/vehicle-t3/fuels/`           | Yes (`admin` or `maintenance`)             | List fuel types                                                   | Feature 4  |
-| `POST`   | `/api/vehicle-t3/fuels/`           | Yes (`admin` or `maintenance`)             | Create a fuel type                                                | Feature 4  |
-| `GET`    | `/api/vehicle-t3/maintenance-info` | Yes (`admin` or `maintenance`)             | Look up maintenance info by `make`, `model`, `year`               | Feature 4  |
-| `PUT`    | `/api/vehicle-t3/maintenance-info` | Yes (`admin` or `maintenance`)             | Create maintenance info for `make`, `model`, `year`               | Feature 4  |
-| `GET`    | `/api/vehicle-t3/areas/`           | Yes (`admin` or `maintenance`)             | List areas for vehicle forms. Each area includes its logo as base64, or `null` | Feature 4  |
-| `GET`    | `/api/vehicle-t3`                  | Yes (`Bearer` session token)               | List every driver                                                 | Feature 7  |
-| `GET`    | `/api/vehicle-t3/:driver_id`       | Yes (`Bearer` session token)               | Show one driver                                                   | Feature 7  |
-| `POST`   | `/api/vehicle-t3`                  | Yes (`Bearer` session token, role `admin`) | Create a driver                                                   | Feature 7  |
-| `PUT`    | `/api/vehicle-t3/:driver_id`       | Yes (`Bearer` session token, role `admin`) | Update a driver                                                   | Feature 7  |
-| `DELETE` | `/api/vehicle-t3/:driver_id`       | Yes (`Bearer` session token, role `admin`) | Delete a driver                                                   | Feature 7  |
+| `GET`    | `/api/vehicles/`        | Yes (`admin` or `maintenance`)             | List all vehicles                                                 | Feature 4  |
+| `GET`    | `/api/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Get one vehicle by VIN                                            | Feature 4  |
+| `PUT`    | `/api/vehicles/`        | Yes (`admin` or `maintenance`)             | Create a vehicle (`vehicle_kind` `car` or `equipment`; equipment may omit make/model/tag/license) | Feature 4  |
+| `POST`   | `/api/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Update a vehicle                                                  | Feature 4  |
+| `DELETE` | `/api/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Delete a vehicle                                                  | Feature 4  |
+| `GET`    | `/api/fuels/`           | Yes (`admin` or `maintenance`)             | List fuel types                                                   | Feature 4  |
+| `POST`   | `/api/fuels/`           | Yes (`admin` or `maintenance`)             | Create a fuel type                                                | Feature 4  |
+| `GET`    | `/api/maintenance-info` | Yes (`admin` or `maintenance`)             | Look up maintenance info by `make`, `model`, `year`               | Feature 4  |
+| `PUT`    | `/api/maintenance-info` | Yes (`admin` or `maintenance`)             | Create maintenance info for `make`, `model`, `year`               | Feature 4  |
+| `GET`    | `/api/area-choices`           | Yes (`admin` or `maintenance`)             | List areas for vehicle forms. Each area includes its logo as base64, or `null` | Feature 4  |
+| `GET`    | `/api/drivers`                  | Yes (`Bearer` session token)               | List every driver                                                 | Feature 7  |
+| `GET`    | `/api/drivers/:driver_id`       | Yes (`Bearer` session token)               | Show one driver                                                   | Feature 7  |
+| `POST`   | `/api/drivers`                  | Yes (`Bearer` session token, role `admin`) | Create a driver                                                   | Feature 7  |
+| `PUT`    | `/api/drivers/:driver_id`       | Yes (`Bearer` session token, role `admin`) | Update a driver                                                   | Feature 7  |
+| `DELETE` | `/api/drivers/:driver_id`       | Yes (`Bearer` session token, role `admin`) | Delete a driver                                                   | Feature 7  |
 | `GET`    | `/api/areas`                       | Yes (`Bearer` session token, role `admin`) | List every area                                                   | Feature 13 |
 | `GET`    | `/api/areas/:id`                   | Yes (`Bearer` session token, role `admin`) | Read one area                                                     | Feature 13 |
 | `POST`   | `/api/areas`                       | Yes (`Bearer` session token, role `admin`) | Create an area                                                    | Feature 13 |
@@ -43,9 +43,9 @@ Flat JSON responses (no `{ success, data }` envelope). Errors are `{ "message": 
 | `DELETE` | `/api/vehicle-logs/:id` | Yes (creator or `admin`) | Delete a vehicle service log | Feature 10 |
 | `POST` | `/api/vehicle-logs/:id/owners` | Yes (owner or `admin`) | Add an owner to a vehicle service log | Feature 10 |
 | `DELETE` | `/api/vehicle-logs/:id/owners/:userId` | Yes (owner or `admin`) | Remove one owner. The log fields stay the same | Feature 10 |
-| `GET` | `/api/vehicles` | Yes | Vehicle choices for a request: `vehicleId`, `license`, `make`, `model`, plus `year`, `available`, and `inUse` (`true` while a request for the vehicle is in use now) for the Landing lists | Feature 8, Feature 12 |
-| `GET` | `/api/drivers` | Yes | Driver choices: `driverId`, `name` | Feature 8 |
-| `GET` | `/api/destinations` | Yes | Destination choices: `destId`, `name` | Feature 8 |
+| `GET` | `/api/vehicle-choices` | Yes | Vehicle choices for a request: `vehicleId`, `license`, `make`, `model`, plus `year`, `available`, and `inUse` (`true` while a request for the vehicle is in use now) for the Landing lists | Feature 8, Feature 12 |
+| `GET` | `/api/driver-choices` | Yes | Driver choices: `driverId`, `name` | Feature 8 |
+| `GET` | `/api/destination-choices` | Yes | Destination choices: `destId`, `name` | Feature 8 |
 | `GET` | `/api/requests` | Yes | The caller's requests. An admin receives every request. A `maintenance` user also receives every `maintenance` request | Feature 8, Feature 12 |
 | `GET` | `/api/requests/:requestId` | Yes | One accessible request, or `404` | Feature 8 |
 | `POST` | `/api/requests` | Yes | Create a trip, or a maintenance request when the caller is an admin or maintenance user | Feature 8 |
@@ -158,11 +158,11 @@ The **400**, **403**, **404**, and **409** cases do not change the user.
 
 ## Destinations
 
-Mounted at `/vehicle-t3/destinations` and `/api/vehicle-t3/destinations`. Flat JSON. Errors are `{ "message": "…" }`. These routes do not include user fields.
+Mounted at `/api/destinations`. Flat JSON. Errors are `{ "message": "…" }`. These routes do not include user fields.
 
 Any signed-in user may list, read, and create. Only an admin may update or delete. A missing bearer token is **401** `{ "message": "Please sign in. If you think this is a mistake, contact your system administrator" }`. A signed-in role other than `admin` on update or delete is **403** `{ "message": "Please contact a system administrator for assistance." }`.
 
-`GET /vehicle-t3/destinations` returns at most 5 rows. `offset` selects the next batch. Rows are ordered by `last_visited_on` descending, and a null or future `last_visited_on` sorts after visited rows. Each item:
+`GET /destinations` returns at most 5 rows. `offset` selects the next batch. Rows are ordered by `last_visited_on` descending, and a null or future `last_visited_on` sorts after visited rows. Each item:
 
 ```json
 {
@@ -179,7 +179,7 @@ Any signed-in user may list, read, and create. Only an admin may update or delet
 
 `last_visited` is `last_visited_on` as `YYYY-MM-DD`, or `null` when that date is empty or in the future.
 
-### `POST /vehicle-t3/destinations/`
+### `POST /destinations/`
 
 ```json
 {
@@ -194,15 +194,15 @@ Any signed-in user may list, read, and create. Only an admin may update or delet
 
 Success is **201** `{ "message": "New destination created with id=<id>" }`.
 
-### `GET /vehicle-t3/destinations/:destinationId`
+### `GET /destinations/:destinationId`
 
 Success is **200** and one object in the list shape above.
 
-### `PUT /vehicle-t3/destinations/:destinationId`
+### `PUT /destinations/:destinationId`
 
 Same body as create. `last_visited_on`, when sent, must be `YYYY-M-D`. Success is **201** `{ "message": "Destination updated with id=<id>" }`. A missing date leaves the stored `last_visited_on` unchanged.
 
-### `DELETE /vehicle-t3/destinations/:destinationId`
+### `DELETE /destinations/:destinationId`
 
 Success is **204** with an empty body.
 
@@ -213,7 +213,7 @@ Success is **204** with an empty body.
 | Same `zip`, `city`, `state`, `addr_line_1`, and `addr_line_2` already exists       | 409    | `Destination with this address already exists!`                                     |
 | Id does not exist                                                                  | 404    | `No destination was found for id=<id>`                                              |
 
-### Feature 4 — Vehicle CRUD (`/api/vehicle-t3`)
+### Feature 4 — Vehicle CRUD (`/api/vehicles`)
 
 Roles other than `admin` and `maintenance` receive **401** `{ "message": "Unauthorized user" }`.
 
@@ -231,7 +231,7 @@ Roles other than `admin` and `maintenance` receive **401** `{ "message": "Unauth
 
 **Create maintenance info:** `PUT /maintenance-info?make=&model=&year=` with body fields `fuel_type_id`, `fuel_capacity`, `recommended_tire_psi`, `tire_type` (and optional `oil_viscosity`, default `5W4`) → **201** `{ "message": "Successfully created maintenance-info." }`.
 
-### Feature 5 — Maintenance Info CRUD (`/api/vehicle-t3`)
+### Feature 5 — Maintenance Info CRUD (`/api`)
 
 Same `admin` / `maintenance` guard as Feature 4 (`401` `Unauthorized user` otherwise).
 
@@ -240,7 +240,7 @@ Same `admin` / `maintenance` guard as Feature 4 (`401` `Unauthorized user` other
 | `GET`    | `/maintenance-infos?make=&model=&year=` | Read maintenance info (alias of Feature 4 `GET /maintenance-info`)                            |
 | `PUT`    | `/maintenance-infos?make=&model=&year=` | Update maintenance info → **200** `{ "message": "Successfully updated maintenance-info." }`   |
 | `POST`   | `/maintenance-info/`                    | Create maintenance info → **201**                                                             |
-| `GET`    | `/requests/:vehicle_id`                 | Requests for a vehicle VIN                                                                    |
+| `GET`    | `/vehicles/:vehicle_id/requests`        | Requests for a vehicle VIN                                                                    |
 | `GET`    | `/notes/:request_id`                    | Notes for a request                                                                           |
 | `POST`   | `/notes/`                               | Create note → **201** `{ "message": "Successfully created maintenance note.", "note_id": … }` |
 | `PUT`    | `/notes/:note_id`                       | Update note → **201**                                                                         |
@@ -252,7 +252,7 @@ Same `admin` / `maintenance` guard as Feature 4 (`401` `Unauthorized user` other
 
 Missing `request_id` on create note returns **404**. Missing note/fuel/vehicle returns **404**. `vehicle_id` on requests and service logs is the vehicle VIN string.
 
-### Drivers (`/api/vehicle-t3`)
+### Drivers (`/api/drivers`)
 
 Create and update body: `driver_id`, `license_status` (`expired`, `active`, or `suspended`), `license_exp_date` (chosen with a date picker and stored as entered, for example `2026-05-01`), and `availability` (`available`, `not available`, or `on call`). `name` is optional. `driver_id` must be an integer. A missing or blank required field, or a non-numeric `driver_id`, is **400**. A signed-in role other than `admin` on `POST`, `PUT`, or `DELETE` is **403** `{ "message": "Admin access required." }`. An unknown driver is **404**. Delete success is **204** with no body. `GET` returns every driver to any signed-in user.
 
@@ -316,7 +316,7 @@ Delete success is **200** `{ "message": "Vehicle log deleted." }`. Add owner bod
 | Unknown vehicle vin | 404 | `Vehicle not found!` |
 | A required field is missing | 400 | `Vehicle log is incomplete!` |
 
-### Feature 9 — Note CRUD (`/vehicle-t3/notes` and `/api/vehicle-t3/notes`)
+### Feature 9 — Note CRUD (`/api/notes`)
 
 These paths are mounted before the vehicle router so `GET /notes/:request_id`, `POST /notes/`, `PUT /notes/:note_id`, and `DELETE /notes/:note_id` from Feature 5 still belong to maintenance. A maintenance create body that sends `subject` and no `reason` continues to Feature 5. Feature 9 bodies send `reason`.
 
@@ -364,17 +364,17 @@ Create body: `reason`, `text`, `request_id`, and optional `maintenance_request` 
 | Same `request_id` and `text` already stored | 409 | `Note with these details already exists!` |
 | Second contribution with `created_note: true` | 409 | `contributor with these details already exists!` |
 
-### Feature 11 — Images (`/vehicle-t3/noteimage`, `/vehicle-t3/vehicleimage`, `/vehicle-t3/areaimage`)
+### Feature 11 — Images (`/note-images`, `/vehicle-images`, `/area-images`)
 
 The same routes are also mounted under `/api`. `[type]` is `note`, `vehicle`, or `area`. `PUT` is **403** `{ "message": "PUT and overwriting requests are not allowed to image entries" }` with or without a token.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/[type]image?offset=` | Next 3 images, newest `date` first |
-| `POST` | `/[type]image/` | Create one image → **201** `{ "message": "New image created with id=<id>" }` |
-| `GET` | `/[type]image/:id` | One image |
-| `DELETE` | `/[type]image/:id` | Delete one image → **204** empty |
-| `GET` | `/[type]image/[type]/:parentId` | Every image for that parent |
-| `DELETE` | `/[type]image/[type]/:parentId` | Delete every image for that parent → **204** |
+| `GET` | `/[type]-images?offset=` | Next 3 images, newest `date` first |
+| `POST` | `/[type]-images/` | Create one image → **201** `{ "message": "New image created with id=<id>" }` |
+| `GET` | `/[type]-images/:id` | One image |
+| `DELETE` | `/[type]-images/:id` | Delete one image → **204** empty |
+| `GET` | `/[type]-images/[type]/:parentId` | Every image for that parent |
+| `DELETE` | `/[type]-images/[type]/:parentId` | Delete every image for that parent → **204** |
 
-Create sends multipart field `image` plus `note_id`, `vehicle_id`, or `area_id`. `vehicle_id` is the vehicle `vin`. A JSON body may send `image` as base64. The response `image` is base64 PNG. A parent with no images is **404** `This note <:noteId> doesn't have any images`, `This vehicle <:vehicleId> doesn't have any images`, or `This area <:areaId> doesn't have any images`. A missing image is **404** `{ "message": "No image was found for id=<id>" }`. A duplicate image for the same parent is **409** `{ "message": "Image with these details already exists!" }`. A missing file or parent id is **400** `{ "message": "Malformed request. Please make sure everything in the form is properly formatted!" }`.
+Create sends multipart field `image` plus `note_id`, `vehicle_id`, or `area_id`. `vehicle_id` is the vehicle `vin`. A JSON body may send `image` as base64. The response `image` is base64 PNG. A parent that exists and has no images is **200** `[]`. A missing parent is **404** `This note <:noteId> doesn't have any images`, `This vehicle <:vehicleId> doesn't have any images`, or `This area <:areaId> doesn't have any images`. A missing image is **404** `{ "message": "No image was found for id=<id>" }`. A duplicate image for the same parent is **409** `{ "message": "Image with these details already exists!" }`. A missing file or parent id is **400** `{ "message": "Malformed request. Please make sure everything in the form is properly formatted!" }`.

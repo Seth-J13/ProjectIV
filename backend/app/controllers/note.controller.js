@@ -161,16 +161,25 @@ function canUpdate(user, note, ownerId) {
   return ownerId != null && ownerId === user.id;
 }
 
-function canDelete(user, note, ownerId) {
-  if (user.role === "admin" || note.created_by === user.id) {
+function sameUser(left, right) {
+  return left != null && right != null && Number(left) === Number(right);
+}
+
+function canDelete(user, note, request) {
+  if (user.role === "admin" || sameUser(note.created_by, user.id)) {
     return true;
   }
 
   if (user.role === "maintenance") {
-    return false;
+    const maintenanceNote = note.maintenance_request === true || note.maintenance_request === 1;
+    if (!maintenanceNote || request?.requestType !== "maintenance") {
+      return false;
+    }
+
+    return sameUser(request.requesterId, user.id) || sameUser(request.driverId, user.id);
   }
 
-  return ownerId != null && ownerId === user.id;
+  return sameUser(request?.requesterId, user.id);
 }
 
 function readNoteBody(body, { updating = false } = {}) {
@@ -440,9 +449,10 @@ exports.remove = async (req, res) => {
       return res.status(404).send({ message: `No note was found for id=${req.params.noteId}` });
     }
 
-    const ownerId = await requestOwnerId(note.request_id);
+    const requestRow =
+      note.request_id == null ? null : await db.request.findOne({ where: { requestId: note.request_id } });
 
-    if (!canDelete(req.user, note, ownerId)) {
+    if (!canDelete(req.user, note, requestRow)) {
       return res.status(403).send({ message: FORBIDDEN_MESSAGE });
     }
 

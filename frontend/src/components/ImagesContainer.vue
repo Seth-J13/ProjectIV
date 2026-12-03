@@ -83,12 +83,12 @@ async function commit(parentId) {
   const pendingDeletes = [...removedIds.value];
 
   for (const imageId of pendingDeletes) {
-    await apiClient.delete(`/vehicle-t3/${props.type}image/${imageId}`);
+    await apiClient.delete(`/${props.type}-images/${imageId}`);
     removedIds.value = removedIds.value.filter((item) => item !== imageId);
   }
 
   for (const item of images.value.filter((entry) => entry.local)) {
-    await apiClient.post(`/vehicle-t3/${props.type}image/`, {
+    await apiClient.post(`/${props.type}-images/`, {
       image: item.image,
       [`${props.type}_id`]: id,
     });
@@ -107,7 +107,7 @@ async function load() {
   loading.value = true;
 
   try {
-    const response = await apiClient.get(`/vehicle-t3/${props.type}image/${props.type}/${props.parentId}`);
+    const response = await apiClient.get(`/${props.type}-images/${props.type}/${props.parentId}`);
     images.value = Array.isArray(response?.data) ? response.data : [];
   } catch {
     images.value = [];
@@ -329,7 +329,7 @@ async function acceptFiles(fileList) {
     } else {
       for (const file of files) {
         const image = await fileToPngBase64(file);
-        await apiClient.post(`/vehicle-t3/${props.type}image/`, {
+        await apiClient.post(`/${props.type}-images/`, {
           image,
           [`${props.type}_id`]: props.parentId,
         });

@@ -150,8 +150,8 @@ async function submit() {
 
   try {
     const response = props.isAddMode
-      ? await apiClient.post("/vehicle-t3/notes/", payload)
-      : await apiClient.put(`/vehicle-t3/notes/note/${props.modelValue.id}`, payload);
+      ? await apiClient.post("/notes/", payload)
+      : await apiClient.put(`/notes/note/${props.modelValue.id}`, payload);
     const noteId = response.data?.note_id ?? response.data?.id ?? props.modelValue?.id;
 
     if (noteId != null) {

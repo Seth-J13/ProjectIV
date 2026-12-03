@@ -277,6 +277,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await submitAdd();
 
       expect(modal("#vehicle-dialog").text()).toContain(FORM_ERROR);
+      expect(modal("#vehicle-dialog").text()).toContain("Make is required.");
       expect(vehicleApi.createVehicle).not.toHaveBeenCalled();
       expect(vehicleApi.getMaintenanceInfo).not.toHaveBeenCalled();
     });
@@ -289,6 +290,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       expect(vehicleApi.createVehicle).toHaveBeenCalledWith(
         expect.objectContaining({
           vin: "55555555555555555",
+          vehicle_kind: "car",
           make: "Honda",
           model: "Accord",
           year: 2014,
@@ -297,6 +299,45 @@ describe("Feature 4 — Vehicle CRUD", () => {
         })
       );
       expect(wrapper.vm.showVehicleDialog).toBe(false);
+    });
+
+    it("Admin creates equipment without make, model, license, or tag", async () => {
+      await mountVehicle("admin");
+      vehicleApi.getMaintenanceInfo.mockImplementation(notFound);
+      await openAddModal();
+      await clickIn("#vehicle-dialog", "Equipment (golf cart, etc.)");
+      await setModal({
+        VIN: "66666666666666666",
+        Year: 2020,
+        Area: 1,
+        "Purchase Date": "2020-01-01",
+        "Fuel Type": "Electric",
+        "Fuel Capacity": 0,
+        "Recommended Tire PSI": 20,
+      });
+      await submitAdd();
+      await flushPromises();
+      await clickIn("#confirm-maintenance-info", "Confirm");
+      await flushPromises();
+
+      expect(vehicleApi.createMaintenanceInfo).toHaveBeenCalledWith(
+        expect.objectContaining({
+          make: "Equipment",
+          model: "66666666666666666",
+          year: 2020,
+        })
+      );
+      expect(vehicleApi.createVehicle).toHaveBeenCalledWith(
+        expect.objectContaining({
+          vin: "66666666666666666",
+          vehicle_kind: "equipment",
+          make: null,
+          model: null,
+          license_plate_num: null,
+          tag_exp_month: null,
+          area_id: 1,
+        })
+      );
     });
 
     it("User inputs valid information into the `Add Vehicle` modal but a record already exists", async () => {
@@ -346,6 +387,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await submitAdd();
 
       expect(modal("#vehicle-dialog").text()).toContain(FORM_ERROR);
+      expect(modal("#vehicle-dialog").text()).toContain("VIN needs 17 digits");
       expect(vehicleApi.createVehicle).not.toHaveBeenCalled();
     });
   });
@@ -378,6 +420,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await clickIn("#vehicle-dialog", "Update Vehicle");
 
       expect(modal("#vehicle-dialog").text()).toContain(FORM_ERROR);
+      expect(modal("#vehicle-dialog").text()).toContain("Make is required.");
       expect(vehicleApi.updateVehicle).not.toHaveBeenCalled();
     });
 
@@ -611,7 +654,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openMaintenanceInfoConfirm();
       const before = apiCallCount();
 
-      await clickIn("#confirm-maintenance-info", "cancel");
+      await clickIn("#confirm-maintenance-info", "Cancel");
 
       expect(wrapper.vm.showConfirmMaintenanceInfo).toBe(false);
       expect(wrapper.vm.showVehicleDialog).toBe(true);
@@ -623,7 +666,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openMaintenanceInfoConfirm();
       expect(wrapper.vm.showConfirmFuelType).toBe(false);
 
-      await clickIn("#confirm-maintenance-info", "confirm");
+      await clickIn("#confirm-maintenance-info", "Confirm");
 
       expect(vehicleApi.createFuel).not.toHaveBeenCalled();
       expect(vehicleApi.createMaintenanceInfo).toHaveBeenCalledWith(
@@ -646,7 +689,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openMaintenanceInfoConfirm({ "Fuel Type": "E85" });
       expect(wrapper.vm.showConfirmFuelType).toBe(true);
 
-      await clickIn("#confirm-maintenance-info", "confirm");
+      await clickIn("#confirm-maintenance-info", "Confirm");
 
       expect(vehicleApi.createFuel).toHaveBeenCalledWith({ fuel_type: "E85" });
       expect(vehicleApi.createMaintenanceInfo).toHaveBeenCalledWith(
@@ -676,7 +719,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await submitAddWith({ "Fuel Type": "E85", Make: "Honda", Model: "Accord", Year: 2014 });
       const before = apiCallCount();
 
-      await clickIn("#confirm-fuel-type", "cancel");
+      await clickIn("#confirm-fuel-type", "Cancel");
 
       expect(wrapper.vm.showConfirmFuelType).toBe(false);
       expect(wrapper.vm.showVehicleDialog).toBe(true);
@@ -688,7 +731,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await submitAddWith({ "Fuel Type": "E85", Make: "Honda", Model: "Accord", Year: 2014 });
       expect(wrapper.vm.showConfirmMaintenanceInfo).toBe(false);
 
-      await clickIn("#confirm-fuel-type", "confirm");
+      await clickIn("#confirm-fuel-type", "Confirm");
 
       expect(vehicleApi.createFuel).toHaveBeenCalledWith({ fuel_type: "E85" });
       expect(vehicleApi.createMaintenanceInfo).not.toHaveBeenCalled();
@@ -705,7 +748,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       expect(wrapper.vm.showConfirmFuelType).toBe(true);
       const before = apiCallCount();
 
-      await clickIn("#confirm-fuel-type", "confirm");
+      await clickIn("#confirm-fuel-type", "Confirm");
 
       expect(wrapper.vm.showConfirmFuelType).toBe(false);
       expect(wrapper.vm.showConfirmMaintenanceInfo).toBe(true);
