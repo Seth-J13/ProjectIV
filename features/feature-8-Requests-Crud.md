@@ -236,7 +236,7 @@ Requests are owned by the user who created them (`requesterId`).
 
 ## Screen Requirements
 
-[the three fields on each request form, Car Model, Make, and License, act as search bars. They act as WHERE selects when querying the Vehicles table, and a series of vehicles that fulfill the search criteria is returned and given to the user in a single-select dropdown which updates the VehicleId with that vehicle's VIN]
+[the three fields on each request form, Make, Model, and Year, act as search bars. They act as WHERE selects when querying the Vehicles table, and a series of vehicles that fulfill the search criteria is returned and given to the user in a single-select dropdown which updates the VehicleId with that vehicle's VIN. Choosing a vehicle writes that vehicle's make, model, and year back into those fields.]
 
 ### [Form: List Requests] Component Name `ListRequestForm.vue`
 
@@ -258,7 +258,7 @@ Requests are owned by the user who created them (`requesterId`).
 **Component** (`TripRequestForm.vue`) — embedded into User's Landing Page.
 
 - Heading: **Requests**
-- Primary action: **+ New request** opens a `<v-dialog>`. The dialog starts with a request-type selector. **Trip** is shown to every signed-in user. **Maintenance** is shown only when the signed-in role is `admin` or `maintenance`. The matching form follows the selection. **Create** / **Cancel** buttons. Use class `oc-cta` on **Create** and **+ New request** (per [ui-style-system.mdc](../../.cursor/rules/ui-style-system.mdc)).
+- Primary action: **+ New Request** opens a `<v-dialog>`. The dialog starts on **Trip**. **Trip** is shown to every signed-in user. **Maintenance** is shown only when the signed-in role is `admin` or `maintenance`. The matching form follows the selection. **Add** / **Cancel** buttons sit at the bottom right. Use class `oc-cta` on **Add** and **+ New Request** (per [ui-style-system.mdc](../../.cursor/rules/ui-style-system.mdc)). Clicking outside the dialog closes it. The edit dialog matches this layout and uses **Save** instead of **Add**. The requests table keeps its column headers when it has no rows.
 - **Trip form fields:** vehicle dropdown (shows license, make, model), driver dropdown, destination dropdown, start date + time pickers, end date + time pickers, number of people.
 
 ### [Form: Maintenance Requests] Component Name `MaintenanceRequestForm.vue`
@@ -316,7 +316,7 @@ Type-dependent requirements are enforced in model/controller validation, not by 
 
 - **Given** I am signed in
 - **And** a vehicle, a driver, and a destination exist
-- **When** I click **+ New request**
+- **When** I click **+ New Request**
 - **And** I select the type **Trip**
 - **And** I choose a vehicle, a driver, and a destination from the dropdowns
 - **And** I pick a start date/time and an end date/time from the calendars
@@ -371,7 +371,7 @@ Type-dependent requirements are enforced in model/controller validation, not by 
 
 - **Given** I am signed in as an admin
 - **And** vehicle `ABC-1234` exists
-- **When** I click **+ New request**
+- **When** I click **+ New Request**
 - **And** I select the type **Maintenance**
 - **And** I choose vehicle `ABC-1234`
 - **And** I pick a start date from the calendar

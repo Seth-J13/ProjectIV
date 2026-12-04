@@ -27,7 +27,7 @@ const draftNotes = ref([]);
 
 function blankForm() {
   return {
-    requestType: "",
+    requestType: "trip",
     vehicleId: null,
     driverId: null,
     destId: null,
@@ -300,7 +300,7 @@ onMounted(load);
       </v-col>
       <v-col cols="auto">
         <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="openCreate">
-          + New request
+          + New Request
         </v-btn>
       </v-col>
     </v-row>
@@ -317,13 +317,32 @@ onMounted(load);
       @delete="openDelete"
     />
 
-    <v-dialog v-if="createOpen" :model-value="true" persistent max-width="720">
-      <v-card>
-        <v-card-title>New request</v-card-title>
+    <v-dialog v-model="createOpen" max-width="720">
+      <v-card v-if="createOpen">
+        <v-card-item>
+          <v-card-title>New Request</v-card-title>
+        </v-card-item>
         <v-card-text>
-          <div class="d-flex ga-4 mb-4">
-            <v-btn @click="form.requestType = 'trip'">Trip</v-btn>
-            <v-btn v-if="canCreateMaintenance" @click="form.requestType = 'maintenance'">Maintenance</v-btn>
+          <div class="d-flex mb-4">
+            <v-btn
+              :color="form.requestType === 'trip' ? 'primary' : 'secondary'"
+              :variant="form.requestType === 'trip' ? 'elevated' : 'outlined'"
+              class="oc-cta me-2"
+              type="button"
+              @click="form.requestType = 'trip'"
+            >
+              Trip
+            </v-btn>
+            <v-btn
+              v-if="canCreateMaintenance"
+              :color="form.requestType === 'maintenance' ? 'primary' : 'secondary'"
+              :variant="form.requestType === 'maintenance' ? 'elevated' : 'outlined'"
+              class="oc-cta"
+              type="button"
+              @click="form.requestType = 'maintenance'"
+            >
+              Maintenance
+            </v-btn>
           </div>
           <v-alert v-if="formError && !form.requestType" type="error" class="mb-4 flex-grow-0 flex-shrink-0">
             {{ formError }}
@@ -352,16 +371,42 @@ onMounted(load);
           />
         </v-card-text>
         <v-card-actions>
-          <v-btn @click="createOpen = false">Cancel</v-btn>
-          <v-btn class="oc-cta" @click="createRequest">Create</v-btn>
+          <v-spacer />
+          <v-btn color="primary" variant="text" type="button" @click="createOpen = false">Cancel</v-btn>
+          <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="createRequest">
+            Add
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
 
-    <v-dialog v-if="editOpen" :model-value="true" persistent max-width="720">
-      <v-card>
-        <v-card-title>Edit request</v-card-title>
+    <v-dialog v-model="editOpen" max-width="720">
+      <v-card v-if="editOpen">
+        <v-card-item>
+          <v-card-title>Edit request</v-card-title>
+        </v-card-item>
         <v-card-text>
+          <div class="d-flex ga-2 mb-4">
+            <v-btn
+              :color="form.requestType === 'trip' ? 'primary' : 'secondary'"
+              :variant="form.requestType === 'trip' ? 'elevated' : 'outlined'"
+              class="oc-cta me-2"
+              type="button"
+              @click="form.requestType = 'trip'"
+            >
+              Trip
+            </v-btn>
+            <v-btn
+              v-if="canCreateMaintenance || form.requestType === 'maintenance'"
+              :color="form.requestType === 'maintenance' ? 'primary' : 'secondary'"
+              :variant="form.requestType === 'maintenance' ? 'elevated' : 'outlined'"
+              class="oc-cta"
+              type="button"
+              @click="form.requestType = 'maintenance'"
+            >
+              Maintenance
+            </v-btn>
+          </div>
           <TripRequestForm
             v-if="form.requestType === 'trip'"
             :form="form"
@@ -386,18 +431,24 @@ onMounted(load);
           />
         </v-card-text>
         <v-card-actions>
-          <v-btn @click="editOpen = false">Cancel</v-btn>
-          <v-btn class="oc-cta" @click="saveRequest">Save</v-btn>
+          <v-spacer />
+          <v-btn color="primary" variant="text" type="button" @click="editOpen = false">Cancel</v-btn>
+          <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="saveRequest">
+            Save
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
 
-    <v-dialog v-model="deleteOpen" persistent>
+    <v-dialog v-model="deleteOpen" max-width="360" persistent>
       <v-card>
         <v-card-text>Delete this request?</v-card-text>
         <v-card-actions>
-          <v-btn @click="deleteOpen = false">Cancel</v-btn>
-          <v-btn @click="confirmDelete">Delete</v-btn>
+          <v-spacer />
+          <v-btn color="primary" variant="text" type="button" @click="deleteOpen = false">Cancel</v-btn>
+          <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="confirmDelete">
+            Delete
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>

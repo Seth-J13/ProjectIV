@@ -194,7 +194,7 @@ describe("Feature 3 — User Management", () => {
       const row = wrapper.findAll("tr").find((item) => item.text().includes("amy@example.com"));
 
       expect(row).toBeTruthy();
-      await row.get("button").trigger("click");
+      await row.get('[aria-label="Edit user"]').trigger("click");
       await flushPromises();
       await setField("First name", "Ada");
       await setField("Last name", "Lovelace");

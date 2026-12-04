@@ -78,11 +78,11 @@ Hide `MenuBar` on login and register routes (Feature 1). Introduce `MenuBar` in 
 *   Layout: `<v-container>`, `<v-row>`, `<v-col cols="12" md="6">`.
 *   Inputs: `<v-text-field density="comfortable" rounded="lg">` (8px family).
 *   Buttons — primary actions: `<v-btn color="primary" variant="elevated" class="oc-cta" :loading="loading">`.
-*   Buttons — secondary / cancel: `<v-btn color="secondary" variant="text">` or `variant="outlined"`.
+*   Buttons — cancel (modal dismiss): `<v-btn color="primary" variant="text">` (maroon text on white/transparent).
 *   Buttons — **label size:** all primary labeled actions (`+ New List`, `Add`, `Edit Profile`, dialog confirms) use class **`oc-cta`** (0.875rem / medium weight — matches Edit Profile). Defined in `App.vue`. Do **not** nest these buttons inside `<v-card-title>` — title typography inherits and makes the label look oversized. Prefer `<v-card-item>` with `#append` for title + CTA layouts. Reserve `size="small"` for icon-only row actions (rename / delete).
 *   Cards: `<v-card rounded="lg">` on `surface`; prefer medium elevation for content cards.
 *   Errors: `<v-alert type="error" density="compact">`.
-*   Dialogs: `<v-dialog>` for create / rename / confirm flows; round-eight radius; primary confirm + secondary/text cancel.
+*   Dialogs: `<v-dialog>` for create / rename / confirm flows; round-eight radius; footer bottom-right (`v-spacer`); primary elevated `oc-cta` Add/Save/confirm + primary/text Cancel.
 *   Theme color tokens only in components — hex values belong in `plugins/vuetify.js`.
 
 ## View States

@@ -157,6 +157,7 @@ function vehicleView(vehicle) {
     license: vehicle.license_plate_num ?? null,
     make: vehicle.make,
     model: vehicle.model,
+    year: vehicle.year ?? null,
   };
 }
 

@@ -60,10 +60,14 @@ function pageText() {
   return document.body.textContent.replace(/\s+/g, " ");
 }
 
-function buttonByText(text) {
-  return [...document.querySelectorAll("button")].find((button) =>
+function buttonsByText(text) {
+  return [...document.querySelectorAll("button")].filter((button) =>
     button.textContent.replace(/\s+/g, " ").includes(text)
   );
+}
+
+function buttonByText(text) {
+  return buttonsByText(text)[0];
 }
 
 function fieldByLabel(pattern) {
@@ -105,8 +109,9 @@ function setControlValue(input, value) {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-async function clickButton(text) {
-  const button = buttonByText(text);
+async function clickButton(text, { last = false } = {}) {
+  const matches = buttonsByText(text);
+  const button = last ? matches.at(-1) : matches[0];
   expect(button).toBeTruthy();
   button.click();
   await flushPromises();
@@ -178,8 +183,8 @@ describe("Feature 7 — Driver Crud", () => {
 
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("+ New driver");
-      expect(buttonByText("+ New driver").classList.contains("oc-cta")).toBe(true);
+      await clickButton("+ New Driver");
+      expect(buttonByText("+ New Driver").classList.contains("oc-cta")).toBe(true);
 
       const name = inputByLabel(/name/i);
       const licenseStatus = inputByLabel(/license status/i);
@@ -197,7 +202,7 @@ describe("Feature 7 — Driver Crud", () => {
       await chooseOption(/availability/i, "available");
       await flushPromises();
 
-      const createButton = buttonByText("Create");
+      const createButton = buttonsByText("Add").at(-1);
       expect(createButton.classList.contains("oc-cta")).toBe(true);
       createButton.click();
       await flushPromises();
@@ -213,20 +218,20 @@ describe("Feature 7 — Driver Crud", () => {
       expect(pageText()).toContain("Active");
       expect(pageText()).toContain("2026-05-01");
       expect(pageText()).toContain("Available");
-      expect(buttonByText("Create")).toBeUndefined();
+      expect(buttonsByText("+ New Driver")).toHaveLength(1);
     });
 
     it("Admin creates a driver with an empty name", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("+ New driver");
+      await clickButton("+ New Driver");
 
       const name = inputByLabel(/name/i);
       expect(name).toBeTruthy();
       setControlValue(name, "   ");
       await flushPromises();
 
-      await clickButton("Create");
+      await clickButton("Add", { last: true });
 
       expect(pageText()).toContain("Driver name is required.");
       expect(apiClient.post).not.toHaveBeenCalled();
@@ -235,13 +240,13 @@ describe("Feature 7 — Driver Crud", () => {
     it("Admin creates a driver with an empty license status", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("+ New driver");
+      await clickButton("+ New Driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
       setControlValue(inputByLabel(/expiration/i), "2026-05-01");
       await chooseOption(/availability/i, "available");
       await flushPromises();
 
-      await clickButton("Create");
+      await clickButton("Add", { last: true });
 
       expect(pageText()).toContain("license status is required.");
       expect(apiClient.post).not.toHaveBeenCalled();
@@ -250,13 +255,13 @@ describe("Feature 7 — Driver Crud", () => {
     it("Admin creates a driver without license expiration date", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("+ New driver");
+      await clickButton("+ New Driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
       await chooseOption(/license status/i, "active");
       await chooseOption(/availability/i, "available");
       await flushPromises();
 
-      await clickButton("Create");
+      await clickButton("Add", { last: true });
 
       expect(pageText()).toContain("license expiration date is required.");
       expect(apiClient.post).not.toHaveBeenCalled();
@@ -265,13 +270,13 @@ describe("Feature 7 — Driver Crud", () => {
     it("Admin creates a driver without availability", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("+ New driver");
+      await clickButton("+ New Driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
       await chooseOption(/license status/i, "active");
       setControlValue(inputByLabel(/expiration/i), "2026-05-01");
       await flushPromises();
 
-      await clickButton("Create");
+      await clickButton("Add", { last: true });
 
       expect(pageText()).toContain("availability is required.");
       expect(apiClient.post).not.toHaveBeenCalled();
@@ -280,7 +285,7 @@ describe("Feature 7 — Driver Crud", () => {
     it("Admin creates a driver with an id that is improperly formatted", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("+ New driver");
+      await clickButton("+ New Driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
       setControlValue(inputByLabel(/driver\s*_?id/i), "abc");
       await chooseOption(/license status/i, "active");
@@ -288,7 +293,7 @@ describe("Feature 7 — Driver Crud", () => {
       await chooseOption(/availability/i, "available");
       await flushPromises();
 
-      await clickButton("Create");
+      await clickButton("Add", { last: true });
 
       expect(apiClient.post).not.toHaveBeenCalled();
     });
