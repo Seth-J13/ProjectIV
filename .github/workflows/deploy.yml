@@ -24,6 +24,8 @@ jobs:
           node-version: 24
 
       - name: Install and build
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{secrets.GOOGLE_CLIENT_ID}}
         run: |
           npm install
           npm run build
@@ -52,6 +54,8 @@ jobs:
       PORT: ${{ secrets.PORT }}
       NODE_ENV: production
       SEQUELIZE_SYNC_ALTER: ${{ secrets.SEQUELIZE_SYNC_ALTER }}
+      GOOGLE_CLIENT_ID: ${{secrets.GOOGLE_CLIENT_ID}}
+      GOOGLE_CLIENT_SECRET: ${{secrets.GOOGLE_CLIENT_SECRET}}
 
     defaults:
       run:
