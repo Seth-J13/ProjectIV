@@ -253,10 +253,6 @@ onMounted(() => {
   width: calc(100% - 32px);
 }
 
-.edit-user-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.32);
-}
-
 .note-edit-notice {
   margin: 8px 0 0;
   font-size: 10px;

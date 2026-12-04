@@ -847,7 +847,7 @@ onMounted(() => {
     />
 
     <v-dialog v-model="showVehicleDialog" max-width="720">
-      <v-card v-if="showVehicleDialog" id="vehicle-dialog">
+      <v-card v-if="showVehicleDialog" id="vehicle-dialog" class="vehicle-dialog-card">
         <v-card-item>
           <v-card-title>{{ isEditMode ? "Edit Vehicle" : "Add Vehicle" }}</v-card-title>
         </v-card-item>
@@ -1145,6 +1145,10 @@ onMounted(() => {
 .vehicle-kind-toggle :deep(.v-btn.v-btn--active) {
   background-color: rgb(var(--v-theme-primary)) !important;
   color: rgb(var(--v-theme-on-primary)) !important;
+}
+
+.vehicle-dialog-card {
+  min-height: 520px;
 }
 
 .form-images {

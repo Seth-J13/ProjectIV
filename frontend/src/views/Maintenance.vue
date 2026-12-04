@@ -1214,7 +1214,6 @@ async function removeFuel(fuel) {
 .modal-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
 }
 
 .modal-card {

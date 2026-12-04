@@ -386,27 +386,10 @@ onMounted(load);
           <v-card-title>Edit request</v-card-title>
         </v-card-item>
         <v-card-text>
-          <div class="d-flex ga-2 mb-4">
-            <v-btn
-              :color="form.requestType === 'trip' ? 'primary' : 'secondary'"
-              :variant="form.requestType === 'trip' ? 'elevated' : 'outlined'"
-              class="oc-cta me-2"
-              type="button"
-              @click="form.requestType = 'trip'"
-            >
-              Trip
-            </v-btn>
-            <v-btn
-              v-if="canCreateMaintenance || form.requestType === 'maintenance'"
-              :color="form.requestType === 'maintenance' ? 'primary' : 'secondary'"
-              :variant="form.requestType === 'maintenance' ? 'elevated' : 'outlined'"
-              class="oc-cta"
-              type="button"
-              @click="form.requestType = 'maintenance'"
-            >
-              Maintenance
-            </v-btn>
-          </div>
+          <p class="mb-4">
+            Type:
+            <strong>{{ form.requestType === "maintenance" ? "Maintenance" : "Trip" }}</strong>
+          </p>
           <TripRequestForm
             v-if="form.requestType === 'trip'"
             :form="form"

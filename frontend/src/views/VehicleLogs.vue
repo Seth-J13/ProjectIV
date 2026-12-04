@@ -657,10 +657,6 @@ onMounted(() => {
   width: calc(100% - 32px);
 }
 
-.log-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.32);
-}
-
 .locked-field {
   position: relative;
 }

@@ -436,6 +436,41 @@ describe("Feature 8 — Request Management", () => {
       expect(rowForRequest(41).textContent).toContain("4");
     });
 
+    it("Edit form does not allow changing request type", async () => {
+      requests = [tripRequest, maintenanceRequest];
+
+      ({ wrapper } = await mountRequests("admin"));
+      rowForRequest(41).querySelector('[aria-label="Edit request"]').click();
+      await flushPromises();
+
+      const editOverlay = document.querySelector(".v-overlay--active");
+      expect(editOverlay.textContent).toMatch(/Type:\s*Trip/);
+      const tripToggle = [...editOverlay.querySelectorAll("button")].find(
+        (button) => button.textContent.trim() === "Trip"
+      );
+      const maintenanceToggle = [...editOverlay.querySelectorAll("button")].find(
+        (button) => button.textContent.trim() === "Maintenance"
+      );
+      expect(tripToggle).toBeUndefined();
+      expect(maintenanceToggle).toBeUndefined();
+
+      await clickButton("Cancel");
+      await flushPromises();
+
+      rowForRequest(maintenanceRequest.requestId)
+        .querySelector('[aria-label="Edit request"]')
+        .click();
+      await flushPromises();
+
+      const maintenanceOverlay = document.querySelector(".v-overlay--active");
+      expect(maintenanceOverlay.textContent).toMatch(/Type:\s*Maintenance/);
+      expect(
+        [...maintenanceOverlay.querySelectorAll("button")].find(
+          (button) => button.textContent.trim() === "Trip"
+        )
+      ).toBeUndefined();
+    });
+
     it("User deletes a request", async () => {
       requests = [tripRequest];
       apiClient.delete.mockImplementation(async () => {
