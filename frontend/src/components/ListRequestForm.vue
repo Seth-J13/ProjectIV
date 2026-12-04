@@ -69,7 +69,7 @@ function vehicleLabel(row) {
 
   <p v-if="empty">No requests yet. Create a request.</p>
 
-  <v-table v-else>
+  <v-table>
     <thead>
       <tr>
         <th>Request</th>

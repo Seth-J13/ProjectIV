@@ -172,7 +172,7 @@ async function mountRequests(role = "worker") {
 }
 
 async function openTripForm() {
-  await clickButton("+ New request");
+  await clickButton("+ New Request");
   await clickExact("Trip");
 }
 
@@ -216,7 +216,7 @@ describe("Feature 8 — Request Management", () => {
       ({ wrapper } = await mountRequests());
       await openTripForm();
 
-      expect(buttonByText("+ New request").classList.contains("oc-cta")).toBe(true);
+      expect(buttonByText("+ New Request").classList.contains("oc-cta")).toBe(true);
       await chooseOption(/vehicle/i, /ABC-1234/);
       await chooseOption(/driver/i, /Jane Doe/);
       await chooseOption(/destination/i, /State Capitol/);
@@ -227,7 +227,7 @@ describe("Feature 8 — Request Management", () => {
       setControlValue(inputByLabel(/people/i), "6");
       await flushPromises();
 
-      const createButton = buttonByText("Create");
+      const createButton = buttonByText("Add");
       expect(createButton.classList.contains("oc-cta")).toBe(true);
       createButton.click();
       await flushPromises();
@@ -248,7 +248,7 @@ describe("Feature 8 — Request Management", () => {
       expect(Number(body.numPeople)).toBe(6);
       expect(pageText()).toContain("Trip");
       expect(pageText()).toContain("ABC-1234");
-      expect(buttonByText("Create")).toBeUndefined();
+      expect(buttonByText("Add")).toBeUndefined();
     });
 
     it("Trip form shows vehicle details", async () => {
@@ -265,7 +265,7 @@ describe("Feature 8 — Request Management", () => {
     it("User creates a trip request with a missing required field", async () => {
       ({ wrapper } = await mountRequests());
       await openTripForm();
-      await clickButton("Create");
+      await clickButton("Add");
 
       expect(pageText()).toMatch(/is required\./);
       expect(apiClient.post).not.toHaveBeenCalled();
@@ -290,7 +290,7 @@ describe("Feature 8 — Request Management", () => {
       setControlValue(inputByLabel(/end time/i), "08:00");
       setControlValue(inputByLabel(/people/i), "6");
       await flushPromises();
-      await clickButton("Create");
+      await clickButton("Add");
 
       expect(apiClient.post).toHaveBeenCalled();
       expect(document.querySelector(".v-alert")).toBeTruthy();
@@ -318,12 +318,12 @@ describe("Feature 8 — Request Management", () => {
       });
 
       ({ wrapper } = await mountRequests("admin"));
-      await clickButton("+ New request");
+      await clickButton("+ New Request");
       await clickExact("Maintenance");
       await chooseOption(/vehicle/i, /ABC-1234/);
       setControlValue(inputByLabel(/start date/i), "2026-11-15");
       await flushPromises();
-      await clickButton("Create");
+      await clickButton("Add");
 
       expect(apiClient.post).toHaveBeenCalled();
       const body = apiClient.post.mock.calls[0][1];
@@ -337,7 +337,7 @@ describe("Feature 8 — Request Management", () => {
 
     it("User does not see the maintenance option", async () => {
       ({ wrapper } = await mountRequests("user"));
-      await clickButton("+ New request");
+      await clickButton("+ New Request");
 
       const labels = [...document.querySelectorAll("button")].map((button) =>
         button.textContent.replace(/\s+/g, " ").trim()
@@ -348,7 +348,7 @@ describe("Feature 8 — Request Management", () => {
 
     it("Maintenance form hides trip-only fields", async () => {
       ({ wrapper } = await mountRequests("admin"));
-      await clickButton("+ New request");
+      await clickButton("+ New Request");
       await clickExact("Maintenance");
 
       expect(inputByLabel(/vehicle/i)).toBeTruthy();
@@ -360,10 +360,10 @@ describe("Feature 8 — Request Management", () => {
 
     it("Maintenance request without a start date", async () => {
       ({ wrapper } = await mountRequests("admin"));
-      await clickButton("+ New request");
+      await clickButton("+ New Request");
       await clickExact("Maintenance");
       await chooseOption(/vehicle/i, /ABC-1234/);
-      await clickButton("Create");
+      await clickButton("Add");
 
       expect(pageText()).toContain("start date is required.");
       expect(apiClient.post).not.toHaveBeenCalled();
