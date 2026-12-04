@@ -484,7 +484,6 @@ onBeforeUnmount(() => {
 .note-dialog .v-overlay__scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
 }
 
 .note-dialog-card {

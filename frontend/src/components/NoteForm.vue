@@ -232,13 +232,13 @@ async function submit() {
 .v-overlay__scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
 }
 
 .note-form-card {
   position: relative;
   z-index: 1;
   width: min(720px, 100%);
+  min-height: 520px;
   max-height: 90vh;
   overflow: auto;
 }
