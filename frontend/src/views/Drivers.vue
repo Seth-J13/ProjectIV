@@ -291,14 +291,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <v-container>
+  <v-container class="py-10">
     <v-row align="center" class="mb-4">
       <v-col>
         <h1 class="text-h4">Drivers</h1>
       </v-col>
       <v-col cols="auto">
         <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="openCreate">
-          Add Driver
+          + New Driver
         </v-btn>
       </v-col>
     </v-row>
@@ -311,48 +311,52 @@ onMounted(() => {
 
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />
 
-    <v-table v-else>
-      <thead>
-        <tr>
-          <th>Driver ID</th>
-          <th>Name</th>
-          <th>License Status</th>
-          <th>License Expiration</th>
-          <th>Availability</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-if="drivers.length === 0">
-          <td colspan="6">No drivers yet. Create a driver.</td>
-        </tr>
-        <tr v-for="driver in visibleDrivers" :key="driver.driver_id">
-          <td>{{ driver.driver_id }}</td>
-          <td>{{ titleCase(driver.name) }}</td>
-          <td>{{ titleCase(driver.license_status) }}</td>
-          <td>{{ driver.license_exp_date }}</td>
-          <td>{{ titleCase(driver.availability) }}</td>
-          <td>
-            <v-btn
-              icon="mdi-pencil"
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Edit driver"
-              @click="openEdit(driver)"
-            />
-            <v-btn
-              icon="mdi-delete"
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Delete driver"
-              @click="openDelete(driver)"
-            />
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
+    <v-card v-else rounded="lg" elevation="2">
+      <v-table density="comfortable">
+        <thead>
+          <tr>
+            <th>Driver ID</th>
+            <th>Name</th>
+            <th>License Status</th>
+            <th>License Expiration</th>
+            <th>Availability</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="drivers.length === 0">
+            <td colspan="6" class="text-medium-emphasis">No drivers yet. Create a driver.</td>
+          </tr>
+          <tr v-for="driver in visibleDrivers" :key="driver.driver_id">
+            <td>{{ driver.driver_id }}</td>
+            <td>{{ titleCase(driver.name) }}</td>
+            <td>{{ titleCase(driver.license_status) }}</td>
+            <td>{{ driver.license_exp_date }}</td>
+            <td>{{ titleCase(driver.availability) }}</td>
+            <td>
+              <v-btn
+                icon="mdi-pencil"
+                size="small"
+                variant="text"
+                color="primary"
+                type="button"
+                aria-label="Edit driver"
+                @click="openEdit(driver)"
+              />
+              <v-btn
+                icon="mdi-delete"
+                size="small"
+                variant="text"
+                color="primary"
+                type="button"
+                aria-label="Delete driver"
+                @click="openDelete(driver)"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </v-table>
+    </v-card>
 
     <v-dialog v-model="createOpen" max-width="520">
       <v-card v-if="createOpen" class="pa-4">
@@ -409,7 +413,7 @@ onMounted(() => {
         </v-alert>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="createOpen = false">
+          <v-btn color="primary" variant="text" type="button" @click="createOpen = false">
             Cancel
           </v-btn>
           <v-btn
@@ -451,7 +455,7 @@ onMounted(() => {
         />
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="editOpen = false">
+          <v-btn color="primary" variant="text" type="button" @click="editOpen = false">
             Cancel
           </v-btn>
           <v-btn
@@ -461,7 +465,7 @@ onMounted(() => {
             type="button"
             @click="saveDriver"
           >
-            Update Driver
+            Save
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -472,8 +476,11 @@ onMounted(() => {
         <v-card-title>Delete driver</v-card-title>
         <v-card-text>Delete this driver?</v-card-text>
         <v-card-actions>
-          <v-btn color="primary" @click="confirmDelete">Delete</v-btn>
-          <v-btn variant="text" @click="deleteOpen = false">Cancel</v-btn>
+          <v-spacer />
+          <v-btn color="primary" variant="text" type="button" @click="deleteOpen = false">Cancel</v-btn>
+          <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="confirmDelete">
+            Delete
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
