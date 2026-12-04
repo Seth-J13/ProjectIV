@@ -2,7 +2,7 @@ name: Deploy
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
 
 jobs:
   test:
@@ -78,8 +78,8 @@ jobs:
           echo PORT="$PORT" >> .env
           echo NODE_ENV="$NODE_ENV" >> .env
           echo SEQUELIZE_SYNC_ALTER="$SEQUELIZE_SYNC_ALTER" >> .env
-          echo GOOGLE_CLIENT_ID="GOOGLE_CLIENT_ID" >> .env
-          echo GOOGLE_CLIENT_SECRET="GOOGLE_CLIENT_SECRET" >> .env
+          echo GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID" >> .env
+          echo GOOGLE_CLIENT_SECRET="$GOOGLE_CLIENT_SECRET" >> .env
 
       - name: Bundle deploy folder
         run: npm run bundle
