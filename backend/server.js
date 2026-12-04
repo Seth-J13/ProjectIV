@@ -58,6 +58,7 @@ app.use("/api/vehicle-t3/vehicleimage", imageRoutes("vehicle"));
 app.use("/vehicle-t3/areaimage", imageRoutes("area"));
 app.use("/api/vehicle-t3/areaimage", imageRoutes("area"));
 app.use("/api", routes);
+app.use("/vehicle-t3/api", routes);
 
 const PORT = process.env.PORT || 3200;
 
