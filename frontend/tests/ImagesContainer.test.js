@@ -71,7 +71,7 @@ async function dragValid(type, parentId) {
 
   expect(apiClient.post).toHaveBeenCalled();
   const [url, body] = apiClient.post.mock.calls.at(-1);
-  expect(String(url)).toMatch(new RegExp(`/vehicle-t3/${type}image/?$`));
+  expect(String(url)).toMatch(new RegExp(`/${type}-images/?$`));
   expect(String(parentIdFrom(body, type))).toBe(String(parentId));
   const storedBytes = await payloadBytes(body);
   expect(isPng(storedBytes)).toBe(true);
@@ -167,7 +167,7 @@ describe("Feature 11 — Images CRUD", () => {
       releasePost();
       await flushPromises();
       expect(apiClient.post.mock.calls.length).toBeGreaterThanOrEqual(1);
-      expect(apiClient.post.mock.calls.every(([url]) => /\/vehicle-t3\/vehicleimage\/?$/.test(String(url)))).toBe(true);
+      expect(apiClient.post.mock.calls.every(([url]) => /\/vehicle-images\/?$/.test(String(url)))).toBe(true);
 
       const postsBeforeOutside = apiClient.post.mock.calls.length;
       await pressOutsideDialog();
@@ -190,7 +190,7 @@ describe("Feature 11 — Images CRUD", () => {
       await flushPromises();
 
       expect(apiClient.post).toHaveBeenCalled();
-      expect(String(apiClient.post.mock.calls.at(-1)[0])).toMatch(/\/vehicle-t3\/vehicleimage\/?$/);
+      expect(String(apiClient.post.mock.calls.at(-1)[0])).toMatch(/\/vehicle-images\/?$/);
       const posted = await Promise.all(apiClient.post.mock.calls.map((call) => payloadBytes(call[1])));
       expect(posted.some((bytes) => isPng(bytes))).toBe(true);
     });
@@ -214,7 +214,7 @@ describe("Feature 11 — Images CRUD", () => {
       expect(pageText()).toContain("Drop or Upload Image Here");
       expect(pageText()).toContain(images[0].date);
       expect(pageText()).toContain(images[1].date);
-      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/vehicle-t3/noteimage/note/${parentId}$`));
+      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/note-images/note/${parentId}$`));
       expect(separatedByAbout25px(activeWrapper.element)).toBe(true);
       expect(scrollsInside(activeWrapper.element)).toBe(true);
     });
@@ -227,7 +227,7 @@ describe("Feature 11 — Images CRUD", () => {
       await mountContainer("note", parentId, "user");
 
       expect(pageText()).toContain("Drop or Upload Image Here");
-      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/vehicle-t3/noteimage/note/${parentId}$`));
+      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/note-images/note/${parentId}$`));
     });
   });
 

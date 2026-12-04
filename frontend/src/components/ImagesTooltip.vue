@@ -37,7 +37,7 @@ async function load() {
   }
 
   try {
-    const response = await apiClient.get(`/vehicle-t3/${props.type}image/${props.type}/${props.parentId}`);
+    const response = await apiClient.get(`/${props.type}-images/${props.type}/${props.parentId}`);
     images.value = Array.isArray(response?.data) ? response.data : [];
   } catch {
     images.value = [];
