@@ -162,14 +162,7 @@ onMounted(() => {
           <td>{{ account.email }}</td>
           <td>{{ account.role }}</td>
           <td>
-            <v-btn
-              icon="mdi-pencil"
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Edit"
-              @click="openEdit(account)"
-            />
+            <v-btn size="small" variant="text" type="button" @click="openEdit(account)">Edit</v-btn>
           </td>
         </tr>
       </tbody>

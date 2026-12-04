@@ -57,16 +57,6 @@ const router = createRouter({
       component: Requests,
     },
     {
-      path: "/areas",
-      name: "areas",
-      component: () => import("./views/Areas.vue"),
-    },
-    {
-      path: "/requests",
-      name: "requests",
-      component: Requests,
-    },
-    {
       path: "/:pathMatch(.*)*",
       redirect: { name: "login" },
     },
