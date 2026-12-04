@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { nextTick } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import Maintenance from "../src/views/Maintenance.vue";
+import MenuBar from "../src/components/MenuBar.vue";
 import { mountWithPlugins, vuetify } from "./testUtils.js";
 import Utils from "../src/config/utils.js";
 
@@ -223,6 +224,41 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       expect(wrapper.text()).toMatch(/update mileage/i);
       expect(wrapper.text()).toMatch(/manage fuels/i);
       expect(apiCallCount()).toBe(before);
+    });
+
+    it("MenuBar has no Maintenance link for any role", async () => {
+      const Shell = {
+        components: { MenuBar },
+        template: "<v-app><MenuBar /></v-app>",
+      };
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+          { path: "/landing", name: "landing", component: { template: "<div>Landing</div>" } },
+          { path: "/vehicles", name: "vehicleManagement", component: { template: "<div>Vehicles</div>" } },
+          { path: "/requests", name: "requests", component: { template: "<div>Requests</div>" } },
+          { path: "/", name: "login", component: { template: "<div>Login</div>" } },
+        ],
+      });
+      await router.push("/landing");
+      await router.isReady();
+
+      for (const role of ["admin", "maintenance", "user", "driver"]) {
+        setUser(role);
+        const { wrapper } = await mountWithPlugins(Shell, {
+          router,
+          attachTo: document.body,
+          global: { plugins: [vuetify, router] },
+        });
+        await flush();
+
+        const labels = wrapper.findAll("button").map((btn) => btn.text().trim());
+        expect(labels).not.toContain("Maintenance");
+        if (role === "admin" || role === "maintenance") {
+          expect(labels).toContain("Vehicles");
+        }
+        wrapper.unmount();
+      }
     });
 
     it("User has just viewed the action buttons", async () => {

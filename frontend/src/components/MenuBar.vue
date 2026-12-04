@@ -84,16 +84,16 @@ async function logout() {
     </v-btn>
 
     <v-btn
-      v-if="['admin', 'maintenance'].includes(user?.role)"
+      v-if="user?.role === 'admin'"
       variant="text"
       type="button"
-      @click="router.push({ name: 'maintenance' })"
+      @click="router.push({ name: 'areas' })"
     >
-      Maintenance
+      Areas
     </v-btn>
 
     <v-btn
-      v-if="user?.role === 'admin'"
+      v-if="['admin', 'maintenance'].includes(user?.role)"
       variant="text"
       type="button"
       @click="router.push({ name: 'areas' })"

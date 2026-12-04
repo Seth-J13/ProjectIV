@@ -126,7 +126,7 @@
 - **FR-006**: System **MUST** return user to `Vehicle.vue` when clicking the `Back` button
 - **FR-007**: System **MUST** have a view, add, and edit `Maintenance Note` modal
 - **FR-008**: System **MUST** confirm user wants to `delete` a maintenance note with a `Completion` modal
-- **FR-009**: System **MUST NOT** allow non `admin` or non `maintenance` users view the `Maintenance.vue`
+- **FR-009**: System **MUST NOT** allow non `admin` or non `maintenance` users view the `Maintenance.vue`. System **MUST NOT** show a **Maintenance** item in the MenuBar for any role. `admin` and `maintenance` open `Maintenance.vue` from the **Vehicles** page Maintenance (wrench) action with that vehicle's VIN in the path
 - **FR-010**: System **MUST** display the basic vehicle information `year`, `make`, `model`, `fuel type`, `recommended tire psi`, `oil viscosity`, `fuel capacity`, `tire type`, and `last updated mileage`(for the selected vehicle)
 - **FR-011**: System **MUST** use `Confirm Create New Maintenance Info` component
 - **FR-012**: System **MUST** use `Confirm Create New Fuel Type` component
@@ -277,9 +277,10 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 ### [View: Maintenance] - route name `maintenance`
 
-- Path: `/maintenance-info`
+- Path: `/maintenance-info/:vin?`
 - Heading: **Maintenance Management**
-- Visible in the nav only when the stored user `role` is `admin` or `maintenance`
+- Not listed in the MenuBar for any role
+- Opened by `admin` or `maintenance` from `Vehicle.vue` via the Maintenance (wrench) icon; the selected VIN is in the path. Other roles are redirected away from this route
 
 **Main Page**
 
@@ -396,6 +397,13 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - **When** they look at the top of the page
 - **Then** they will see the main action buttons (`back`, `view service logs`, `edit maintenance info`, `update mileage`, `manage fuels`)
 - **And** no API request is sent
+
+#### Scenario: MenuBar has no Maintenance link for any role
+
+- **Given** I am signed in as `admin` or `maintenance`
+- **When** I view the MenuBar
+- **Then** I see **Vehicles** and I do not see a **Maintenance** MenuBar item
+- **And** signed-in `user` and `driver` roles also do not see a **Maintenance** MenuBar item
 
 #### Scenario: User has just viewed the action buttons
 
@@ -947,6 +955,7 @@ Each scenario above must map to at least one automated test.
 | Story   | Scenario                                                                                                     | Test file                            | Test name                                                                                                        |
 | ------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | US-5.1  | User has just loaded the `Maintenance.vue`                                                                   | `frontend/tests/Maintenance.test.js` | `it("User has just loaded the `Maintenance.vue`")`                                                               |
+| US-5.1  | MenuBar has no Maintenance link for any role                                                                 | `frontend/tests/Maintenance.test.js` | `it("MenuBar has no Maintenance link for any role")`                                                             |
 | US-5.1  | User has just viewed the action buttons                                                                      | `frontend/tests/Maintenance.test.js` | `it("User has just viewed the action buttons")`                                                                  |
 | US-5.1  | User has just viewed the maintenance info for the vehicle                                                    | `frontend/tests/Maintenance.test.js` | `it("User has just viewed the maintenance info for the vehicle")`                                                |
 | US-5.2  | User clicks the `Add Note` button                                                                            | `frontend/tests/Maintenance.test.js` | `it("User clicks the `Add Note` button")`                                                                        |

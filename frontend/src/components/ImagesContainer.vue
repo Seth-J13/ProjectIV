@@ -475,7 +475,7 @@ onUnmounted(() => {
             :disabled="!selectedDriveIds.length"
             @click.stop="addDriveFiles"
           >
-            Add images
+            Add
           </v-btn>
           <v-btn
             v-if="drivePageToken"

@@ -101,7 +101,7 @@ describe("Feature 11 — Images CRUD", () => {
       const images = pair("vehicle", parentId);
       await mountDetails({ type: "vehicle", parentId, images });
 
-      const remove = controlNamed("X");
+      const remove = controlNamed("Delete");
       expect(hasNegativeColor(remove)).toBe(true);
       expect(apiClient.delete).not.toHaveBeenCalled();
     });
@@ -114,7 +114,7 @@ describe("Feature 11 — Images CRUD", () => {
       await mountDetails({ type: "vehicle", parentId, images });
       const getsBefore = apiClient.get.mock.calls.length;
 
-      await pressControl("X");
+      await pressControl("Delete");
 
       expect(String(apiClient.delete.mock.calls[0][0])).toMatch(new RegExp(`/vehicle-t3/vehicleimage/${images[0].id}$`));
       expect(apiClient.delete.mock.calls).toHaveLength(1);
@@ -211,7 +211,7 @@ describe("Feature 11 — Images CRUD", () => {
       const href = window.location.href;
       apiClient.get.mockResolvedValue({ status: 200, data: [] });
       await mountDetails({ type: "note", parentId, images });
-      const remove = controlNamed("X");
+      const remove = controlNamed("Delete");
       expect(hasNegativeColor(remove)).toBe(true);
       const getsBefore = apiClient.get.mock.calls.length;
 
@@ -278,7 +278,7 @@ describe("Feature 11 — Images CRUD", () => {
       const href = window.location.href;
       apiClient.get.mockResolvedValue({ status: 200, data: [] });
       await mountDetails({ type: "area", parentId, images });
-      const remove = controlNamed("X");
+      const remove = controlNamed("Delete");
       expect(hasNegativeColor(remove)).toBe(true);
       const getsBefore = apiClient.get.mock.calls.length;
 

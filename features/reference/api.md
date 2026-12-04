@@ -15,21 +15,21 @@ Flat JSON responses (no `{ success, data }` envelope). Errors are `{ "message": 
 | `POST`   | `/api/logout`                      | Yes (`Bearer` session token)               | Delete the caller's current session                               | Feature 1  |
 | `GET`    | `/api/users`                       | Yes (`Bearer` session token, role `admin`) | List every user's account fields                                  | Feature 3  |
 | `PUT`    | `/api/users/:id`                   | Yes (`Bearer` session token, role `admin`) | Update one user's name, email, and role                           | Feature 3  |
-| `GET`    | `/api/vehicle-t3/vehicles/`        | Yes (`admin` or `maintenance`)             | List all vehicles                                                 | Feature 4  |
-| `GET`    | `/api/vehicle-t3/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Get one vehicle by VIN                                            | Feature 4  |
-| `PUT`    | `/api/vehicle-t3/vehicles/`        | Yes (`admin` or `maintenance`)             | Create a vehicle                                                  | Feature 4  |
-| `POST`   | `/api/vehicle-t3/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Update a vehicle                                                  | Feature 4  |
-| `DELETE` | `/api/vehicle-t3/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Delete a vehicle                                                  | Feature 4  |
-| `GET`    | `/api/vehicle-t3/fuels/`           | Yes (`admin` or `maintenance`)             | List fuel types                                                   | Feature 4  |
-| `POST`   | `/api/vehicle-t3/fuels/`           | Yes (`admin` or `maintenance`)             | Create a fuel type                                                | Feature 4  |
-| `GET`    | `/api/vehicle-t3/maintenance-info` | Yes (`admin` or `maintenance`)             | Look up maintenance info by `make`, `model`, `year`               | Feature 4  |
-| `PUT`    | `/api/vehicle-t3/maintenance-info` | Yes (`admin` or `maintenance`)             | Create maintenance info for `make`, `model`, `year`               | Feature 4  |
-| `GET`    | `/api/vehicle-t3/areas/`           | Yes (`admin` or `maintenance`)             | List areas for vehicle forms. Each area includes its logo as base64, or `null` | Feature 4  |
-| `GET`    | `/api/vehicle-t3`                  | Yes (`Bearer` session token)               | List every driver                                                 | Feature 7  |
-| `GET`    | `/api/vehicle-t3/:driver_id`       | Yes (`Bearer` session token)               | Show one driver                                                   | Feature 7  |
-| `POST`   | `/api/vehicle-t3`                  | Yes (`Bearer` session token, role `admin`) | Create a driver                                                   | Feature 7  |
-| `PUT`    | `/api/vehicle-t3/:driver_id`       | Yes (`Bearer` session token, role `admin`) | Update a driver                                                   | Feature 7  |
-| `DELETE` | `/api/vehicle-t3/:driver_id`       | Yes (`Bearer` session token, role `admin`) | Delete a driver                                                   | Feature 7  |
+| `GET`    | `/api/vehicles/`        | Yes (`admin` or `maintenance`)             | List all vehicles                                                 | Feature 4  |
+| `GET`    | `/api/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Get one vehicle by VIN                                            | Feature 4  |
+| `PUT`    | `/api/vehicles/`        | Yes (`admin` or `maintenance`)             | Create a vehicle (`vehicle_kind` `car` or `equipment`; both require make, model, and year; equipment may omit tag and license) | Feature 4  |
+| `POST`   | `/api/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Update a vehicle                                                  | Feature 4  |
+| `DELETE` | `/api/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Delete a vehicle                                                  | Feature 4  |
+| `GET`    | `/api/fuels/`           | Yes (`admin` or `maintenance`)             | List fuel types                                                   | Feature 4  |
+| `POST`   | `/api/fuels/`           | Yes (`admin` or `maintenance`)             | Create a fuel type                                                | Feature 4  |
+| `GET`    | `/api/maintenance-info` | Yes (`admin` or `maintenance`)             | Look up maintenance info by `make`, `model`, `year`               | Feature 4  |
+| `PUT`    | `/api/maintenance-info` | Yes (`admin` or `maintenance`)             | Create maintenance info for `make`, `model`, `year`               | Feature 4  |
+| `GET`    | `/api/area-choices`           | Yes (`admin` or `maintenance`)             | List areas for vehicle forms. Each area includes its logo as base64, or `null` | Feature 4  |
+| `GET`    | `/api/drivers`                  | Yes (`Bearer` session token)               | List every driver                                                 | Feature 7  |
+| `GET`    | `/api/drivers/:driver_id`       | Yes (`Bearer` session token)               | Show one driver                                                   | Feature 7  |
+| `POST`   | `/api/drivers`                  | Yes (`Bearer` session token, role `admin`) | Create a driver                                                   | Feature 7  |
+| `PUT`    | `/api/drivers/:driver_id`       | Yes (`Bearer` session token, role `admin`) | Update a driver                                                   | Feature 7  |
+| `DELETE` | `/api/drivers/:driver_id`       | Yes (`Bearer` session token, role `admin`) | Delete a driver                                                   | Feature 7  |
 | `GET`    | `/api/areas`                       | Yes (`Bearer` session token, role `admin`) | List every area                                                   | Feature 13 |
 | `GET`    | `/api/areas/:id`                   | Yes (`Bearer` session token, role `admin`) | Read one area                                                     | Feature 13 |
 | `POST`   | `/api/areas`                       | Yes (`Bearer` session token, role `admin`) | Create an area                                                    | Feature 13 |
