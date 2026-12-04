@@ -144,7 +144,7 @@ describe("Feature 10 — Vehicle Service Log", () => {
       const { router } = await mountApp("/vehicle-logs");
 
       expect(router.currentRoute.value.path).toBe("/vehicle-logs");
-      await clickLabel("Create log");
+      await clickLabel("+ New Log");
       await setField("Service date", "2026-11-10");
       await setField("Vehicle", VIN);
       await setField("Description", "Replaced front brake pads");
@@ -197,7 +197,7 @@ describe("Feature 10 — Vehicle Service Log", () => {
 
       expect(router.currentRoute.value.path).toBe("/landing");
       expect(wrapper.text()).not.toContain(VIN);
-      expect(wrapper.text()).not.toContain("Create log");
+      expect(wrapper.text()).not.toContain("+ New Log");
       expect(logApi.listLogs).not.toHaveBeenCalled();
     });
   });

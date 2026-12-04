@@ -201,7 +201,7 @@ async function submit() {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="close">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="close">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"

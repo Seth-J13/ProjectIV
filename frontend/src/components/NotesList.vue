@@ -451,7 +451,7 @@ onBeforeUnmount(() => {
           <v-card-text>Delete this note?</v-card-text>
           <v-card-actions>
             <v-spacer />
-            <v-btn color="secondary" variant="text" type="button" @click.stop="pendingDelete = null">Cancel</v-btn>
+            <v-btn color="primary" variant="text" type="button" @click.stop="pendingDelete = null">Cancel</v-btn>
             <v-btn
               color="primary"
               variant="elevated"

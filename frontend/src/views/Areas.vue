@@ -299,7 +299,7 @@ onBeforeUnmount(() => {
       </v-col>
       <v-col cols="auto">
         <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="openCreate">
-          Create area
+          + New Area
         </v-btn>
       </v-col>
     </v-row>
@@ -309,33 +309,39 @@ onBeforeUnmount(() => {
     </v-alert>
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />
 
-    <v-table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Notice email</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="area in areas"
-          :key="area.id"
-          @click="openArea(area)"
-          @mouseenter="hoverArea($event, area)"
-          @mousemove="moveAreaHover"
-          @mouseleave="releaseHover"
-        >
-          <td>{{ area.name }}</td>
-          <td>{{ area.noticeEmail }}</td>
-          <td>
-            <v-btn color="secondary" variant="text" type="button" @click.stop="openDetails(area)">
-              Details
-            </v-btn>
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
+    <v-card rounded="lg" elevation="2">
+      <v-table density="comfortable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Notice email</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="area in areas"
+            :key="area.id"
+            class="cursor-pointer"
+            @click="openArea(area)"
+            @mouseenter="hoverArea($event, area)"
+            @mousemove="moveAreaHover"
+            @mouseleave="releaseHover"
+          >
+            <td>{{ area.name }}</td>
+            <td>{{ area.noticeEmail }}</td>
+            <td>
+              <v-btn color="primary" variant="text" type="button" @click.stop="openDetails(area)">
+                Details
+              </v-btn>
+            </td>
+          </tr>
+          <tr v-if="!areas.length">
+            <td colspan="3" class="text-medium-emphasis">No areas yet.</td>
+          </tr>
+        </tbody>
+      </v-table>
+    </v-card>
 
     <dialog
       ref="detailsDialog"
@@ -439,8 +445,8 @@ onBeforeUnmount(() => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeEdit">Close</v-btn>
-          <v-btn color="secondary" variant="text" type="button" :loading="saving" @click="deleteArea">
+          <v-btn color="primary" variant="text" type="button" @click="closeEdit">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" :loading="saving" @click="deleteArea">
             Delete
           </v-btn>
           <v-btn

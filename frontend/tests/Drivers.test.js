@@ -183,8 +183,8 @@ describe("Feature 7 — Driver Crud", () => {
 
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("Add Driver");
-      expect(buttonByText("Add Driver").classList.contains("oc-cta")).toBe(true);
+      await clickButton("+ New Driver");
+      expect(buttonByText("+ New Driver").classList.contains("oc-cta")).toBe(true);
 
       const name = inputByLabel(/name/i);
       const licenseStatus = inputByLabel(/license status/i);
@@ -218,13 +218,13 @@ describe("Feature 7 — Driver Crud", () => {
       expect(pageText()).toContain("Active");
       expect(pageText()).toContain("2026-05-01");
       expect(pageText()).toContain("Available");
-      expect(buttonsByText("Add Driver")).toHaveLength(1);
+      expect(buttonsByText("+ New Driver")).toHaveLength(1);
     });
 
     it("Admin creates a driver with an empty name", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("Add Driver");
+      await clickButton("+ New Driver");
 
       const name = inputByLabel(/name/i);
       expect(name).toBeTruthy();
@@ -240,7 +240,7 @@ describe("Feature 7 — Driver Crud", () => {
     it("Admin creates a driver with an empty license status", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("Add Driver");
+      await clickButton("+ New Driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
       setControlValue(inputByLabel(/expiration/i), "2026-05-01");
       await chooseOption(/availability/i, "available");
@@ -255,7 +255,7 @@ describe("Feature 7 — Driver Crud", () => {
     it("Admin creates a driver without license expiration date", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("Add Driver");
+      await clickButton("+ New Driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
       await chooseOption(/license status/i, "active");
       await chooseOption(/availability/i, "available");
@@ -270,7 +270,7 @@ describe("Feature 7 — Driver Crud", () => {
     it("Admin creates a driver without availability", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("Add Driver");
+      await clickButton("+ New Driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
       await chooseOption(/license status/i, "active");
       setControlValue(inputByLabel(/expiration/i), "2026-05-01");
@@ -285,7 +285,7 @@ describe("Feature 7 — Driver Crud", () => {
     it("Admin creates a driver with an id that is improperly formatted", async () => {
       ({ wrapper } = await mountDrivers());
 
-      await clickButton("Add Driver");
+      await clickButton("+ New Driver");
       setControlValue(inputByLabel(/name/i), "Pat Driver");
       setControlValue(inputByLabel(/driver\s*_?id/i), "abc");
       await chooseOption(/license status/i, "active");
@@ -347,7 +347,7 @@ describe("Feature 7 — Driver Crud", () => {
       await chooseOption(/license status/i, "active");
       await flushPromises();
 
-      await clickButton("Update Driver");
+      await clickButton("Save");
 
       expect(apiClient.put).toHaveBeenCalled();
       const [url, body] = apiClient.put.mock.calls[0];

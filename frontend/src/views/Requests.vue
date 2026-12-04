@@ -372,7 +372,7 @@ onMounted(load);
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="createOpen = false">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="createOpen = false">Cancel</v-btn>
           <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="createRequest">
             Add
           </v-btn>
@@ -432,7 +432,7 @@ onMounted(load);
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="editOpen = false">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="editOpen = false">Cancel</v-btn>
           <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="saveRequest">
             Save
           </v-btn>
@@ -445,7 +445,7 @@ onMounted(load);
         <v-card-text>Delete this request?</v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="deleteOpen = false">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="deleteOpen = false">Cancel</v-btn>
           <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="confirmDelete">
             Delete
           </v-btn>

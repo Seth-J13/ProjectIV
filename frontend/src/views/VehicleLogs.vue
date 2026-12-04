@@ -433,7 +433,7 @@ onMounted(() => {
     <h1 class="text-h4 mb-6">Vehicle Service Logs</h1>
 
     <v-btn class="oc-cta mb-4" color="primary" variant="elevated" type="button" @click="openCreate">
-      Create log
+      + New Log
     </v-btn>
 
     <v-alert v-if="errorMessage" type="error" density="compact" class="mb-4">
@@ -441,28 +441,38 @@ onMounted(() => {
     </v-alert>
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />
 
-    <v-table>
-      <thead>
-        <tr>
-          <th>Service date</th>
-          <th>Vehicle</th>
-          <th>Description</th>
-          <th>Completed</th>
-          <th>Creator</th>
-          <th>Owners</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="log in visibleLogs" :key="log.id" @click="openLog(log)">
-          <td>{{ log.serviceDate }}</td>
-          <td>{{ log.vin }}</td>
-          <td>{{ log.description }}</td>
-          <td>{{ completedLabel(log.completed) }}</td>
-          <td>{{ log.creatorId }}</td>
-          <td>{{ ownersText(log.ownerIds) }}</td>
-        </tr>
-      </tbody>
-    </v-table>
+    <v-card rounded="lg" elevation="2">
+      <v-table density="comfortable">
+        <thead>
+          <tr>
+            <th>Service date</th>
+            <th>Vehicle</th>
+            <th>Description</th>
+            <th>Completed</th>
+            <th>Creator</th>
+            <th>Owners</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="log in visibleLogs"
+            :key="log.id"
+            class="cursor-pointer"
+            @click="openLog(log)"
+          >
+            <td>{{ log.serviceDate }}</td>
+            <td>{{ log.vin }}</td>
+            <td>{{ log.description }}</td>
+            <td>{{ completedLabel(log.completed) }}</td>
+            <td>{{ log.creatorId }}</td>
+            <td>{{ ownersText(log.ownerIds) }}</td>
+          </tr>
+          <tr v-if="!visibleLogs.length">
+            <td colspan="6" class="text-medium-emphasis">No service logs yet.</td>
+          </tr>
+        </tbody>
+      </v-table>
+    </v-card>
 
     <dialog
       ref="createDialog"
@@ -492,7 +502,7 @@ onMounted(() => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeCreate">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="closeCreate">Cancel</v-btn>
           <v-btn color="primary" variant="elevated" class="oc-cta" type="button" :loading="saving" @click="saveCreate">
             Save
           </v-btn>
@@ -621,7 +631,7 @@ onMounted(() => {
         <v-card-text>Delete this vehicle service log?</v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeConfirm">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="closeConfirm">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
