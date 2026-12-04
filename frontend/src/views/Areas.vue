@@ -379,19 +379,21 @@ onBeforeUnmount(() => {
     />
 
     <dialog ref="createDialog" class="area-dialog" aria-labelledby="create-area-title" @cancel.prevent="closeCreate">
-      <v-card v-if="createOpen" rounded="lg" max-width="480">
+      <v-card v-if="createOpen" class="area-dialog-card" rounded="lg" max-width="560">
         <v-card-item>
           <v-card-title id="create-area-title">Create area</v-card-title>
         </v-card-item>
         <v-card-text>
           <v-text-field v-model="createForm.name" label="Name" />
           <v-text-field v-model="createForm.noticeEmail" label="Notice email" />
-          <input ref="createLogoInput" type="file" accept="image/*" hidden @change="chooseLogo($event, createForm)" />
-          <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="createLogoInput?.click()">
-            Logo
-          </v-btn>
-          <img v-if="createForm.logo" class="area-logo" :src="logoSrc(createForm.logo)" alt="Logo" />
-          <ImagesContainer ref="createImages" v-model="pendingCreateImages" defer type="area" />
+          <div class="area-media">
+            <input ref="createLogoInput" type="file" accept="image/*" hidden @change="chooseLogo($event, createForm)" />
+            <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="createLogoInput?.click()">
+              Logo
+            </v-btn>
+            <img v-if="createForm.logo" class="area-logo" :src="logoSrc(createForm.logo)" alt="Logo" />
+            <ImagesContainer ref="createImages" v-model="pendingCreateImages" defer type="area" />
+          </div>
           <v-alert v-if="createError" type="error" density="compact" class="mt-4">
             {{ createError }}
           </v-alert>
@@ -420,25 +422,27 @@ onBeforeUnmount(() => {
       @cancel.prevent="closeEdit"
       @click="dismissEditOnBackdrop"
     >
-      <v-card v-if="editOpen" rounded="lg" max-width="480">
+      <v-card v-if="editOpen" class="area-dialog-card" rounded="lg" max-width="560">
         <v-card-item>
           <v-card-title id="edit-area-title">{{ editForm.name }}</v-card-title>
         </v-card-item>
         <v-card-text>
           <v-text-field v-model="editForm.name" label="Name" />
           <v-text-field v-model="editForm.noticeEmail" label="Notice email" />
-          <input ref="editLogoInput" type="file" accept="image/*" hidden @change="chooseLogo($event, editForm)" />
-          <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="editLogoInput?.click()">
-            Logo
-          </v-btn>
-          <img v-if="editForm.logo" class="area-logo" :src="logoSrc(editForm.logo)" alt="Logo" />
-          <ImagesContainer
-            v-if="editForm.id"
-            ref="areaImages"
-            defer
-            type="area"
-            :parent-id="editForm.id"
-          />
+          <div class="area-media">
+            <input ref="editLogoInput" type="file" accept="image/*" hidden @change="chooseLogo($event, editForm)" />
+            <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="editLogoInput?.click()">
+              Logo
+            </v-btn>
+            <img v-if="editForm.logo" class="area-logo" :src="logoSrc(editForm.logo)" alt="Logo" />
+            <ImagesContainer
+              v-if="editForm.id"
+              ref="areaImages"
+              defer
+              type="area"
+              :parent-id="editForm.id"
+            />
+          </div>
           <v-alert v-if="editError" type="error" density="compact" class="mt-4">
             {{ editError }}
           </v-alert>
@@ -470,14 +474,21 @@ onBeforeUnmount(() => {
   border: none;
   padding: 0;
   background: transparent;
-  max-width: 480px;
+  max-width: 560px;
   width: calc(100% - 32px);
   max-height: calc(100% - 32px);
   overflow: auto;
 }
 
-.area-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.32);
+.area-dialog-card {
+  min-height: 420px;
+}
+
+.area-media {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
 }
 
 .area-logo {
@@ -485,6 +496,6 @@ onBeforeUnmount(() => {
   width: 120px;
   height: 120px;
   object-fit: contain;
-  margin: 8px 0;
+  margin: 0;
 }
 </style>

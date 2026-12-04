@@ -133,7 +133,9 @@ export function dialog() {
 }
 
 export async function pressOutsideDialog() {
-  document.querySelector(".v-overlay__scrim")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  document
+    .querySelector(".cloud-dialog-scrim, .v-overlay__scrim")
+    ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
   await flushPromises();
 }
