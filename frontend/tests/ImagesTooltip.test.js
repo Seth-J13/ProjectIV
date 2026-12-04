@@ -126,7 +126,7 @@ describe("Feature 11 — Images CRUD", () => {
       tooltipElement(images[0].date).click();
       await flushPromises();
 
-      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/vehicle-t3/vehicleimage/vehicle/${parentId}$`));
+      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/vehicle-images/vehicle/${parentId}$`));
       expect(dialog()).not.toBeNull();
       expect(pageText()).toContain(images[0].date);
       expect(pageText()).toContain(images[1].date);

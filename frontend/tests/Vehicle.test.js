@@ -209,7 +209,7 @@ async function clickIn(selector, text) {
 }
 
 async function openAddModal() {
-  const addButton = wrapper.findAll("button").find((node) => node.text().trim() === "Add Vehicle");
+  const addButton = wrapper.findAll("button").find((node) => node.text().trim() === "+ New Vehicle");
   await addButton.trigger("click");
   await flushPromises();
 }
@@ -220,7 +220,7 @@ async function openEditModal(index = 0) {
 }
 
 async function submitAdd() {
-  await clickIn("#vehicle-dialog", "Add Vehicle");
+  await clickIn("#vehicle-dialog", "Add");
 }
 
 async function submitAddWith(overrides = {}) {
@@ -277,6 +277,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await submitAdd();
 
       expect(modal("#vehicle-dialog").text()).toContain(FORM_ERROR);
+      expect(modal("#vehicle-dialog").text()).toContain("Make is required.");
       expect(vehicleApi.createVehicle).not.toHaveBeenCalled();
       expect(vehicleApi.getMaintenanceInfo).not.toHaveBeenCalled();
     });
@@ -289,6 +290,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       expect(vehicleApi.createVehicle).toHaveBeenCalledWith(
         expect.objectContaining({
           vin: "55555555555555555",
+          vehicle_kind: "car",
           make: "Honda",
           model: "Accord",
           year: 2014,
@@ -409,6 +411,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await submitAdd();
 
       expect(modal("#vehicle-dialog").text()).toContain(FORM_ERROR);
+      expect(modal("#vehicle-dialog").text()).toContain("VIN needs 17 digits");
       expect(vehicleApi.createVehicle).not.toHaveBeenCalled();
     });
   });
@@ -438,9 +441,10 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openEditModal(0);
       await setModal({ Make: "" });
 
-      await clickIn("#vehicle-dialog", "Update Vehicle");
+      await clickIn("#vehicle-dialog", "Save");
 
       expect(modal("#vehicle-dialog").text()).toContain(FORM_ERROR);
+      expect(modal("#vehicle-dialog").text()).toContain("Make is required.");
       expect(vehicleApi.updateVehicle).not.toHaveBeenCalled();
     });
 
@@ -449,7 +453,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openEditModal(0);
       await setModal({ Color: "Silver" });
 
-      await clickIn("#vehicle-dialog", "Update Vehicle");
+      await clickIn("#vehicle-dialog", "Save");
 
       expect(vehicleApi.updateVehicle).toHaveBeenCalledWith(
         "12345671234567123",
@@ -530,7 +534,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
 
       await openEditModal(0);
       await setModal({ Color: "Silver" });
-      await clickIn("#vehicle-dialog", "Update Vehicle");
+      await clickIn("#vehicle-dialog", "Save");
 
       expect(vehicleApi.updateVehicle).toHaveBeenCalledTimes(1);
       expect(vehicleApi.getVehicles).toHaveBeenCalledTimes(2);
@@ -674,7 +678,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openMaintenanceInfoConfirm();
       const before = apiCallCount();
 
-      await clickIn("#confirm-maintenance-info", "cancel");
+      await clickIn("#confirm-maintenance-info", "Cancel");
 
       expect(wrapper.vm.showConfirmMaintenanceInfo).toBe(false);
       expect(wrapper.vm.showVehicleDialog).toBe(true);
@@ -686,7 +690,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openMaintenanceInfoConfirm();
       expect(wrapper.vm.showConfirmFuelType).toBe(false);
 
-      await clickIn("#confirm-maintenance-info", "confirm");
+      await clickIn("#confirm-maintenance-info", "Confirm");
 
       expect(vehicleApi.createFuel).not.toHaveBeenCalled();
       expect(vehicleApi.createMaintenanceInfo).toHaveBeenCalledWith(
@@ -709,7 +713,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openMaintenanceInfoConfirm({ "Fuel Type": "E85" });
       expect(wrapper.vm.showConfirmFuelType).toBe(true);
 
-      await clickIn("#confirm-maintenance-info", "confirm");
+      await clickIn("#confirm-maintenance-info", "Confirm");
 
       expect(vehicleApi.createFuel).toHaveBeenCalledWith({ fuel_type: "E85" });
       expect(vehicleApi.createMaintenanceInfo).toHaveBeenCalledWith(
@@ -739,7 +743,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await submitAddWith({ "Fuel Type": "E85", Make: "Honda", Model: "Accord", Year: 2014 });
       const before = apiCallCount();
 
-      await clickIn("#confirm-fuel-type", "cancel");
+      await clickIn("#confirm-fuel-type", "Cancel");
 
       expect(wrapper.vm.showConfirmFuelType).toBe(false);
       expect(wrapper.vm.showVehicleDialog).toBe(true);
@@ -751,7 +755,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await submitAddWith({ "Fuel Type": "E85", Make: "Honda", Model: "Accord", Year: 2014 });
       expect(wrapper.vm.showConfirmMaintenanceInfo).toBe(false);
 
-      await clickIn("#confirm-fuel-type", "confirm");
+      await clickIn("#confirm-fuel-type", "Confirm");
 
       expect(vehicleApi.createFuel).toHaveBeenCalledWith({ fuel_type: "E85" });
       expect(vehicleApi.createMaintenanceInfo).not.toHaveBeenCalled();
@@ -768,7 +772,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       expect(wrapper.vm.showConfirmFuelType).toBe(true);
       const before = apiCallCount();
 
-      await clickIn("#confirm-fuel-type", "confirm");
+      await clickIn("#confirm-fuel-type", "Confirm");
 
       expect(wrapper.vm.showConfirmFuelType).toBe(false);
       expect(wrapper.vm.showConfirmMaintenanceInfo).toBe(true);
