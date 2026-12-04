@@ -81,7 +81,7 @@ describe("Feature 11 — Images CRUD", () => {
 
       expect(pageText()).toContain("Image(s)");
       expect(pageText()).toContain(images[0].date);
-      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/vehicle-t3/vehicleimage/vehicle/${parentId}$`));
+      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/vehicle-images/vehicle/${parentId}$`));
 
       controlNamed("Image Content").click();
       await flushPromises();
@@ -113,7 +113,7 @@ describe("Feature 11 — Images CRUD", () => {
 
       expect(pageText()).toContain("Image(s)");
       expect(pageText()).toContain(images[0].date);
-      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/vehicle-t3/areaimage/area/${parentId}$`));
+      expect(String(apiClient.get.mock.calls.at(-1)[0])).toMatch(new RegExp(`/area-images/area/${parentId}$`));
 
       controlNamed("Image Content").click();
       await flushPromises();

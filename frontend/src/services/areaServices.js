@@ -18,6 +18,6 @@ export default {
   },
 
   getAreas() {
-    return apiClient.get('vehicle-t3/areas/');
+    return apiClient.get('area-choices');
   },
 };

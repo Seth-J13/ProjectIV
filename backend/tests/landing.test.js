@@ -2,7 +2,7 @@
  * Feature 12 — Landing Vue
  * Spec: features/feature-12-Landing-Vue.md
  *
- * Landing reuses the Feature 8 API (`/api/vehicles`, `/api/requests`).
+ * Landing reuses the Feature 8 API (`/api/vehicle-choices`, `/api/requests`).
  */
 import request from "supertest";
 import jwt from "jsonwebtoken";
@@ -12,7 +12,7 @@ import authConfig from "../app/config/auth.config.js";
 import { syncTestDatabase } from "./helpers.js";
 
 const REQUESTS_PATH = "/api/requests";
-const VEHICLES_PATH = "/api/vehicles";
+const VEHICLES_PATH = "/api/vehicle-choices";
 
 function isoDay(offsetDays) {
   const day = new Date();

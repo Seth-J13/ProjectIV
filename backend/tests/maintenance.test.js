@@ -9,7 +9,7 @@ import db from "../app/models/index.js";
 import authConfig from "../app/config/auth.config.js";
 import { syncTestDatabase } from "./helpers.js";
 
-const BASE = "/api/vehicle-t3";
+const BASE = "/api";
 const sampleVin = "12345671234567123";
 
 const sampleMaintenanceInfo = {
