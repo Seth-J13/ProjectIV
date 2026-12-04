@@ -39,7 +39,7 @@ app.use(morgan("combined", { stream: logger.stream }));
 
 app.use(
   cors({
-    origin: "http://localhost:8082",
+    origin: ["http://localhost:8082", "https://project4.eaglesoftwareteam.com"],
     credentials: true,
   })
 );
