@@ -5,6 +5,7 @@ export default { name: "NotesList" };
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import apiClient from "../services/services.js";
+import Utils from "../config/utils.js";
 import NoteForm from "./NoteForm.vue";
 import ImagesContainer from "./ImagesContainer.vue";
 
@@ -17,6 +18,7 @@ const props = defineProps({
   scope: { type: String, default: "request" },
   filter: { type: Function, default: null },
   vehicleId: { type: String, default: "" },
+  requests: { type: Array, default: () => [] },
   draft: { type: Boolean, default: false },
   modelValue: { type: Array, default: () => [] },
   allowCreate: { type: Boolean, default: true },
@@ -136,11 +138,11 @@ async function loadMore() {
     let response;
 
     if (props.scope === "request" && props.requestId != null) {
-      response = await apiClient.get(`/vehicle-t3/notes/request/${props.requestId}`);
+      response = await apiClient.get(`/notes/request/${props.requestId}`);
     } else if (props.scope === "contributor" && props.userId != null) {
-      response = await apiClient.get(`/vehicle-t3/notes/user/${props.userId}`);
+      response = await apiClient.get(`/notes/user/${props.userId}`);
     } else {
-      response = await apiClient.get(`/vehicle-t3/notes?offset=${offset.value}`);
+      response = await apiClient.get(`/notes?offset=${offset.value}`);
     }
 
     const data = Array.isArray(response.data) ? response.data : [];
@@ -235,6 +237,38 @@ async function onSaved(data) {
   await reload();
 }
 
+function sameId(left, right) {
+  return left != null && right !== "" && Number(left) === Number(right);
+}
+
+function canRemove(item) {
+  if (props.scope !== "maintenance") {
+    return true;
+  }
+
+  const user = Utils.getStore("user");
+  if (user?.role === "admin") {
+    return true;
+  }
+
+  if (user?.role !== "maintenance") {
+    return false;
+  }
+
+  const userId = user.userId ?? user.id;
+  if (sameId(item?.created_by, userId)) {
+    return true;
+  }
+
+  const request = props.requests.find((row) => sameId(row.request_id ?? row.requestId, item?.request_id));
+  const type = request?.requestType ?? request?.request_type;
+  if (!request || (type && type !== "maintenance")) {
+    return false;
+  }
+
+  return sameId(request.requester_id ?? request.requesterId, userId) || sameId(request.driverId ?? request.driver_id, userId);
+}
+
 async function confirmDelete() {
   const target = pendingDelete.value;
   pendingDelete.value = null;
@@ -250,15 +284,15 @@ async function confirmDelete() {
   }
 
   if (props.scope === "maintenance") {
-    await apiClient.post("/vehicle-t3/vehicle-service-logs/", {
-      vehicle_id: props.vehicleId || "",
-      date: today(),
-      type: "maintenance",
-      value: target.text,
+    await apiClient.post("/vehicle-logs", {
+      serviceDate: today(),
+      vin: props.vehicleId || "",
+      description: target.text,
+      completed: true,
     });
   }
 
-  await apiClient.delete(`/vehicle-t3/notes/note/${target.id}`);
+  await apiClient.delete(`/notes/note/${target.id}`);
   await reload();
 }
 
@@ -342,7 +376,15 @@ onBeforeUnmount(() => {
             <v-btn icon size="small" variant="text" type="button" aria-label="Edit" @click.stop="openEdit(item)">
               <v-icon icon="mdi-pencil" />
             </v-btn>
-            <v-btn icon size="small" variant="text" type="button" aria-label="Delete" @click.stop="openDelete(item)">
+            <v-btn
+              v-if="canRemove(item)"
+              icon
+              size="small"
+              variant="text"
+              type="button"
+              aria-label="Delete"
+              @click.stop="openDelete(item)"
+            >
               <v-icon icon="mdi-delete" />
             </v-btn>
           </div>

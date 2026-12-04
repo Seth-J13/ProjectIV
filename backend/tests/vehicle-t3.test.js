@@ -9,7 +9,7 @@ import db from "../app/models/index.js";
 import authConfig from "../app/config/auth.config.js";
 import { syncTestDatabase } from "./helpers.js";
 
-const DRIVERS_PATH = "/api/vehicle-t3";
+const DRIVERS_PATH = "/api/drivers";
 
 const activeDriver = {
   driver_id: 1,
