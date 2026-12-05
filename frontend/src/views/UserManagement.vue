@@ -142,31 +142,41 @@ onMounted(() => {
     </v-alert>
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />
 
-    <v-table v-else>
-      <thead>
-        <tr>
-          <th>First name</th>
-          <th>Last name</th>
-          <th>Email</th>
-          <th>Role</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-if="users.length === 0">
-          <td colspan="5">No users.</td>
-        </tr>
-        <tr v-for="account in users" :key="account.id">
-          <td>{{ account.firstName }}</td>
-          <td>{{ account.lastName }}</td>
-          <td>{{ account.email }}</td>
-          <td>{{ account.role }}</td>
-          <td>
-            <v-btn size="small" variant="text" type="button" @click="openEdit(account)">Edit</v-btn>
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
+    <v-card v-else rounded="lg" elevation="2">
+      <v-table density="comfortable">
+        <thead>
+          <tr>
+            <th>First name</th>
+            <th>Last name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="users.length === 0">
+            <td colspan="5" class="text-medium-emphasis">No users.</td>
+          </tr>
+          <tr v-for="account in users" :key="account.id">
+            <td>{{ account.firstName }}</td>
+            <td>{{ account.lastName }}</td>
+            <td>{{ account.email }}</td>
+            <td>{{ account.role }}</td>
+            <td>
+              <v-btn
+                icon="mdi-pencil"
+                size="small"
+                variant="text"
+                color="primary"
+                type="button"
+                aria-label="Edit user"
+                @click="openEdit(account)"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </v-table>
+    </v-card>
 
     <dialog
       ref="editDialog"
@@ -214,7 +224,7 @@ onMounted(() => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelEdit">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="cancelEdit">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -241,10 +251,6 @@ onMounted(() => {
   background: transparent;
   max-width: 480px;
   width: calc(100% - 32px);
-}
-
-.edit-user-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.32);
 }
 
 .note-edit-notice {

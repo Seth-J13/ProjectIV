@@ -209,7 +209,7 @@ async function clickIn(selector, text) {
 }
 
 async function openAddModal() {
-  const addButton = wrapper.findAll("button").find((node) => node.text().trim() === "Add Vehicle");
+  const addButton = wrapper.findAll("button").find((node) => node.text().trim() === "+ New Vehicle");
   await addButton.trigger("click");
   await flushPromises();
 }
@@ -220,7 +220,7 @@ async function openEditModal(index = 0) {
 }
 
 async function submitAdd() {
-  await clickIn("#vehicle-dialog", "Add Vehicle");
+  await clickIn("#vehicle-dialog", "Add");
 }
 
 async function submitAddWith(overrides = {}) {
@@ -441,7 +441,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openEditModal(0);
       await setModal({ Make: "" });
 
-      await clickIn("#vehicle-dialog", "Update Vehicle");
+      await clickIn("#vehicle-dialog", "Save");
 
       expect(modal("#vehicle-dialog").text()).toContain(FORM_ERROR);
       expect(modal("#vehicle-dialog").text()).toContain("Make is required.");
@@ -453,7 +453,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
       await openEditModal(0);
       await setModal({ Color: "Silver" });
 
-      await clickIn("#vehicle-dialog", "Update Vehicle");
+      await clickIn("#vehicle-dialog", "Save");
 
       expect(vehicleApi.updateVehicle).toHaveBeenCalledWith(
         "12345671234567123",
@@ -534,7 +534,7 @@ describe("Feature 4 — Vehicle CRUD", () => {
 
       await openEditModal(0);
       await setModal({ Color: "Silver" });
-      await clickIn("#vehicle-dialog", "Update Vehicle");
+      await clickIn("#vehicle-dialog", "Save");
 
       expect(vehicleApi.updateVehicle).toHaveBeenCalledTimes(1);
       expect(vehicleApi.getVehicles).toHaveBeenCalledTimes(2);

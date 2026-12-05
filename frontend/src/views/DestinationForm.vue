@@ -186,8 +186,9 @@ async function submit() {
             @update:model-value="zip = formatZip($event)"
           />
           <v-card-actions class="px-0">
-            <v-btn type="button" @click="dismiss">Cancel</v-btn>
-            <v-btn class="oc-cta" type="submit" :loading="saving">{{ isAddMode ? "Add" : "Save" }}</v-btn>
+            <v-spacer />
+            <v-btn color="primary" variant="text" type="button" @click="dismiss">Cancel</v-btn>
+            <v-btn color="primary" variant="elevated" class="oc-cta" type="submit" :loading="saving">{{ isAddMode ? "Add" : "Save" }}</v-btn>
           </v-card-actions>
         </v-form>
       </v-card-text>

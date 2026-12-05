@@ -269,7 +269,7 @@ onBeforeUnmount(() => {
       </v-col>
       <v-col cols="auto">
         <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="openCreate">
-          + Create Area
+          + New Area
         </v-btn>
       </v-col>
     </v-row>
@@ -396,7 +396,7 @@ onBeforeUnmount(() => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeCreate">Cancel</v-btn>
+          <v-btn color="primary" variant="text" class="oc-cta" type="button" @click="closeCreate">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"

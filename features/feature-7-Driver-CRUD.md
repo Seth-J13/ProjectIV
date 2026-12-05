@@ -171,10 +171,10 @@ All endpoints except `GET` require **an administrator-role user** to access/oper
 **drivers view (this feature)**
 
 - Heading: **Drivers**
-- Primary action: **+ New driver** opens a `<v-dialog>` with **Driver id**, then **Driver name**, and **Create** / **Cancel**. **Driver id** is a combobox of every user, each shown as `First Last (id)`. Choosing one stores only that user's id in the field, fills **Driver name** with the full name, and keeps the name read-only until the id is cleared. **License status** and **Availability** are single-select dropdowns of their enum values (`expired` / `active` / `suspended`, and `available` / `not available` / `on call`). The edit dialog uses the same dropdowns. Use class `oc-cta` on **Create** and **+ New driver** (per [ui-style-system.mdc](../../.cursor/rules/ui-style-system.mdc)).
+- Primary action: **Add Driver** opens a `<v-dialog>` titled **Add Driver**, with **Driver id**, then **Driver name**. **Cancel** sits to the left of **Add**. **Driver id** is a combobox of every user, each shown as `First Last (id)`. Choosing one stores only that user's id in the field, fills **Driver name** with the full name, and keeps the name read-only until the id is cleared. **License status** and **Availability** are single-select dropdowns of their enum values (`expired` / `active` / `suspended`, and `available` / `not available` / `on call`). The edit dialog is titled **Edit Driver** and uses the same dropdowns, with **Cancel** to the left of **Update Driver**. Use class `oc-cta` on **Add**, **Update Driver**, and the page **Add Driver** button (per [ui-style-system.mdc](../../.cursor/rules/ui-style-system.mdc)).
 - Display interactive search bar named `Find` above any lists. It keeps rows whose id, name, license status, license expiration, or availability contains the typed text
 - Display drivers in a `<v-table>` with columns **Driver ID**, **Name**, **License Status**, **License Expiration**, **Availability**, and **Actions**. Names and enum values are shown in proper-noun casing (`Active`, `Not Available`). Each value is its own cell. Icon actions:
-  - **Edit** icon — opens rename `<v-dialog>` pre-filled with current name; **Save** / **Cancel**
+  - **Edit** icon — opens rename `<v-dialog>` pre-filled with current name; **Update Driver** / **Cancel**
   - **Delete** icon — opens confirmation `<v-dialog>`
 - Icon-only row actions use `size="small"` and accessible `aria-label`s (**Edit driver**, **Delete driver**).
 - **Empty state:** **"No drivers yet. Create a driver."** when no drivers exist in the database.
@@ -217,7 +217,7 @@ All endpoints except `GET` require **an administrator-role user** to access/oper
 #### Scenario: Admin creates a new driver
 
 - **Given** I am signed in as an admin on the driver view
-- **When** I click **+ New driver**
+- **When** I click **Add Driver**
 - **And** I enter license status `active`
 - **And** I enter expiration date `05/2026`
 - **And** I add availability `available`

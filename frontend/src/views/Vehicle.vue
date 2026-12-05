@@ -722,7 +722,7 @@ onMounted(() => {
       </v-col>
       <v-col cols="auto">
         <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="openAdd">
-          Add Vehicle
+          + New Vehicle
         </v-btn>
       </v-col>
     </v-row>
@@ -772,63 +772,68 @@ onMounted(() => {
       No vehicles to display
     </v-alert>
 
-    <v-table>
-      <thead>
-        <tr>
-          <th>License</th>
-          <th>Make</th>
-          <th>Model</th>
-          <th>Year</th>
-          <th>Purchase Date</th>
-          <th>Color</th>
-          <th>Area</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="vehicle in filteredVehicles"
-          :key="vehicle.vin"
-          @mouseenter="hoverVehicle($event, vehicle)"
-          @mousemove="moveVehicleHover"
-          @mouseleave="releaseHover"
-        >
-          <td>{{ vehicle.license_plate_num || "No License Plate" }}</td>
-          <td>{{ displayMake(vehicle) }}</td>
-          <td>{{ displayModel(vehicle) }}</td>
-          <td>{{ vehicle.year }}</td>
-          <td>{{ dateOnly(vehicle.purchased_date) }}</td>
-          <td>{{ vehicle.color || "No Color" }}</td>
-          <td>{{ areaName(vehicle) }}</td>
-          <td>
-            <v-btn
-              icon="mdi-wrench"
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Maintenance"
-              @click="openMaintenance(vehicle)"
-            />
-            <v-btn
-              icon="mdi-pencil"
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Edit"
-              @click="openEdit(vehicle)"
-            />
-            <v-btn
-              icon="mdi-delete"
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Delete"
-              @click="removeVehicle(vehicle)"
-            />
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
+    <v-card rounded="lg" elevation="2">
+      <v-table density="comfortable">
+        <thead>
+          <tr>
+            <th>License</th>
+            <th>Make</th>
+            <th>Model</th>
+            <th>Year</th>
+            <th>Purchase Date</th>
+            <th>Color</th>
+            <th>Area</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="vehicle in filteredVehicles"
+            :key="vehicle.vin"
+            @mouseenter="hoverVehicle($event, vehicle)"
+            @mousemove="moveVehicleHover"
+            @mouseleave="releaseHover"
+          >
+            <td>{{ vehicle.license_plate_num || "No License Plate" }}</td>
+            <td>{{ displayMake(vehicle) }}</td>
+            <td>{{ displayModel(vehicle) }}</td>
+            <td>{{ vehicle.year }}</td>
+            <td>{{ dateOnly(vehicle.purchased_date) }}</td>
+            <td>{{ vehicle.color || "No Color" }}</td>
+            <td>{{ areaName(vehicle) }}</td>
+            <td>
+              <v-btn
+                icon="mdi-wrench"
+                size="small"
+                variant="text"
+                color="primary"
+                type="button"
+                aria-label="Maintenance"
+                @click="openMaintenance(vehicle)"
+              />
+              <v-btn
+                icon="mdi-pencil"
+                size="small"
+                variant="text"
+                color="primary"
+                type="button"
+                aria-label="Edit"
+                @click="openEdit(vehicle)"
+              />
+              <v-btn
+                icon="mdi-delete"
+                size="small"
+                variant="text"
+                color="primary"
+                type="button"
+                aria-label="Delete"
+                @click="removeVehicle(vehicle)"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </v-table>
+    </v-card>
 
     <ImagesTooltip
       v-if="hoveredVin"
@@ -842,7 +847,7 @@ onMounted(() => {
     />
 
     <v-dialog v-model="showVehicleDialog" max-width="720">
-      <v-card v-if="showVehicleDialog" id="vehicle-dialog">
+      <v-card v-if="showVehicleDialog" id="vehicle-dialog" class="vehicle-dialog-card">
         <v-card-item>
           <v-card-title>{{ isEditMode ? "Edit Vehicle" : "Add Vehicle" }}</v-card-title>
         </v-card-item>
@@ -1048,7 +1053,7 @@ onMounted(() => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="showVehicleDialog = false">
+          <v-btn color="primary" variant="text" type="button" @click="showVehicleDialog = false">
             Cancel
           </v-btn>
           <v-btn
@@ -1059,7 +1064,7 @@ onMounted(() => {
             :loading="saving"
             @click="submitVehicle"
           >
-            {{ isEditMode ? "Update Vehicle" : "Add Vehicle" }}
+            {{ isEditMode ? "Save" : "Add" }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -1076,7 +1081,7 @@ onMounted(() => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">
+          <v-btn color="primary" variant="text" type="button" @click="cancelConfirm">
             Cancel
           </v-btn>
           <v-btn
@@ -1102,7 +1107,7 @@ onMounted(() => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">
+          <v-btn color="primary" variant="text" type="button" @click="cancelConfirm">
             Cancel
           </v-btn>
           <v-btn
@@ -1140,6 +1145,10 @@ onMounted(() => {
 .vehicle-kind-toggle :deep(.v-btn.v-btn--active) {
   background-color: rgb(var(--v-theme-primary)) !important;
   color: rgb(var(--v-theme-on-primary)) !important;
+}
+
+.vehicle-dialog-card {
+  min-height: 520px;
 }
 
 .form-images {

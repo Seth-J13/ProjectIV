@@ -91,7 +91,6 @@ exports.createNote = async (req, res) => {
       text: noteText,
       maintenance_request: req.body?.maintenance_request !== false,
       request_id: requestId,
-      created_by: req.user?.id ?? null,
       date: req.body?.date || new Date().toISOString().slice(0, 10),
     });
 
@@ -144,43 +143,14 @@ exports.updateNote = async (req, res) => {
   }
 };
 
-function sameUser(left, right) {
-  return left != null && right != null && Number(left) === Number(right);
-}
-
-function canDeleteMaintenanceNote(user, note, request) {
-  if (user?.role === "admin" || sameUser(note.created_by, user?.id)) {
-    return true;
-  }
-
-  if (user?.role !== "maintenance") {
-    return false;
-  }
-
-  const maintenanceNote = note.maintenance_request === true || note.maintenance_request === 1;
-  if (!maintenanceNote || request?.requestType !== "maintenance") {
-    return false;
-  }
-
-  return sameUser(request.requesterId, user.id) || sameUser(request.driverId, user.id);
-}
-
 exports.deleteNote = async (req, res) => {
   try {
     const noteId = Number(req.params.note_id);
-    const note = await db.note.findByPk(noteId);
-    if (!note) {
+    await db.noteImage.destroy({ where: { note_id: noteId } });
+    const deleted = await db.note.destroy({ where: { note_id: noteId } });
+    if (!deleted) {
       return res.status(404).send({ message: `Note with id=${noteId} not found.` });
     }
-
-    const requestRow =
-      note.request_id == null ? null : await db.request.findOne({ where: { requestId: note.request_id } });
-    if (!canDeleteMaintenanceNote(req.user, note, requestRow)) {
-      return res.status(403).send({ message: "Please contact a system administrator for assistance." });
-    }
-
-    await db.noteImage.destroy({ where: { note_id: noteId } });
-    await note.destroy();
     return res.send({ message: "Successfully deleted maintenance note." });
   } catch (error) {
     logger.error(`deleteNote failed: ${error.message}`);

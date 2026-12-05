@@ -129,9 +129,9 @@ describe("Feature 13 — Area", () => {
       await vi.waitFor(() => {
         expect(router.currentRoute.value.path).toBe("/areas");
       });
-      expect(wrapper.text()).toContain("+ Create Area");
+      expect(wrapper.text()).toContain("+ New Area");
 
-      await clickLabel("+ Create Area");
+      await clickLabel("+ New Area");
       await setField("Name", "North Campus");
       await setField("Notice email", "north@example.com");
       await clickLabel("Save");
@@ -187,7 +187,7 @@ describe("Feature 13 — Area", () => {
       expect(wrapper.text()).toContain("updated@example.com");
     });
 
-    it("Close discards an area edit", async () => {
+    it("Cancel discards an area edit", async () => {
       localStorage.setItem("user", JSON.stringify(storedSession("admin")));
       listedAreas = [{ ...northCampus }];
 
@@ -196,7 +196,7 @@ describe("Feature 13 — Area", () => {
       await row.find('[aria-label="Edit"]').trigger("click");
       await flushPromises();
       await setField("Notice email", "updated@example.com");
-      await clickLabel("Close");
+      await clickLabel("Cancel");
 
       expect(areaApi.updateArea).not.toHaveBeenCalled();
       expect(areaApi.removeArea).not.toHaveBeenCalled();
@@ -232,7 +232,7 @@ describe("Feature 13 — Area", () => {
 
       expect(router.currentRoute.value.path).toBe("/landing");
       expect(wrapper.text()).not.toContain("North Campus");
-      expect(wrapper.text()).not.toContain("Create area");
+      expect(wrapper.text()).not.toContain("+ New Area");
       expect(areaApi.listAreas).not.toHaveBeenCalled();
     });
 
@@ -244,7 +244,7 @@ describe("Feature 13 — Area", () => {
 
       expect(router.currentRoute.value.path).toBe("/landing");
       expect(wrapper.text()).not.toContain("North Campus");
-      expect(wrapper.text()).not.toContain("Create area");
+      expect(wrapper.text()).not.toContain("+ New Area");
       expect(areaApi.listAreas).not.toHaveBeenCalled();
     });
   });

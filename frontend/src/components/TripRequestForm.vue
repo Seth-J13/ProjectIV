@@ -10,21 +10,21 @@ const props = defineProps({
   error: { type: String, default: "" },
 });
 
-const filters = reactive({ make: "", model: "", license: "" });
+const filters = reactive({ make: "", model: "", year: "" });
 const vehicleOpen = ref(false);
 const driverOpen = ref(false);
 const destinationOpen = ref(false);
 
 const filteredVehicles = computed(() =>
   props.vehicles.filter((item) => {
-    const make = filters.make.trim().toLowerCase();
-    const model = filters.model.trim().toLowerCase();
-    const license = filters.license.trim().toLowerCase();
+    const make = String(filters.make ?? "").trim().toLowerCase();
+    const model = String(filters.model ?? "").trim().toLowerCase();
+    const year = String(filters.year ?? "").trim().toLowerCase();
 
     return (
-      (!make || String(item.make).toLowerCase().includes(make)) &&
-      (!model || String(item.model).toLowerCase().includes(model)) &&
-      (!license || String(item.license).toLowerCase().includes(license))
+      (!make || String(item.make ?? "").toLowerCase().includes(make)) &&
+      (!model || String(item.model ?? "").toLowerCase().includes(model)) &&
+      (!year || String(item.year ?? "").toLowerCase().includes(year))
     );
   })
 );
@@ -41,32 +41,29 @@ const selectedDestination = computed(() =>
   props.destinations.find((item) => item.destId === props.form.destId)
 );
 
-const vehicleLabel = computed(() =>
-  selectedVehicle.value
-    ? `${selectedVehicle.value.license} ${selectedVehicle.value.make} ${selectedVehicle.value.model}`
-    : ""
+function applyVehicle(item) {
+  filters.make = item?.make ?? "";
+  filters.model = item?.model ?? "";
+  filters.year = item?.year == null || item?.year === "" ? "" : String(item.year);
+}
+
+function vehicleLabelText(item) {
+  return [item.license, item.make, item.model, item.year]
+    .filter((part) => part != null && part !== "")
+    .join(" ");
+}
+
+const selectedVehicleLabel = computed(() =>
+  selectedVehicle.value ? vehicleLabelText(selectedVehicle.value) : ""
 );
 
-// A vehicle set from outside the form (a Landing click, an edit dialog, a reset)
-// fills or clears the Make/Model/License boxes. Picking from the menu leaves them alone.
-let pickedHere = false;
-
-watch(() => selectedVehicle.value?.vehicleId, () => {
-  if (pickedHere) {
-    pickedHere = false;
-    return;
-  }
-
-  const vehicle = selectedVehicle.value;
-
-  filters.make = vehicle ? String(vehicle.make) : "";
-  filters.model = vehicle ? String(vehicle.model) : "";
-  filters.license = vehicle ? String(vehicle.license) : "";
-});
+watch(selectedVehicle, (item) => {
+  applyVehicle(item);
+}, { immediate: true });
 
 function pickVehicle(item) {
-  pickedHere = String(props.form.vehicleId) !== String(item.vehicleId);
   props.form.vehicleId = String(item.vehicleId);
+  applyVehicle(item);
   vehicleOpen.value = false;
 }
 
@@ -91,7 +88,7 @@ function pickDestination(item) {
       <v-text-field v-model="filters.model" label="Model" />
     </v-col>
     <v-col cols="12" md="4">
-      <v-text-field v-model="filters.license" label="License" />
+      <v-text-field v-model="filters.year" label="Year" />
     </v-col>
 
     <v-col cols="12" md="6">
@@ -99,7 +96,7 @@ function pickDestination(item) {
         <template #activator="{ props: menuProps }">
           <v-text-field
             v-bind="menuProps"
-            :model-value="vehicleLabel"
+            :model-value="selectedVehicleLabel"
             label="Vehicle"
             readonly
           />
@@ -109,7 +106,7 @@ function pickDestination(item) {
             v-for="item in filteredVehicles"
             :key="item.vehicleId"
             role="option"
-            :title="`${item.license} ${item.make} ${item.model}`"
+            :title="vehicleLabelText(item)"
             @click="pickVehicle(item)"
           />
         </v-list>

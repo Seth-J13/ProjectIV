@@ -299,7 +299,8 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 **Add / Edit Modal**
 
-- **Add Vehicle** button opens the add dialog (`oc-cta`), **Edit Icon Button** - Pencil opens the edit dialog (`oc-cta`)
+- **+ New Vehicle** button opens the add dialog (`oc-cta`), **Edit Icon Button** - Pencil opens the edit dialog (`oc-cta`)
+  - Dialog primary actions: **Add** (create) and **Save** (edit)
   - Fields:
     - `License`- Text field
     - `Make`- Combo box
@@ -327,16 +328,16 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - Header: `Confirm Add New Maintenance Info?`
 - Display: `Do you want to create a new maintenance info of {make}, {model}, and {year}?`
 - Buttons
-  - `Cancel` button
-  - `Confirm` button
+  - `cancel` button
+  - `confirm` button
 
-**Confirm Add New Fuel Type Modal Component**
+**Confirm Add New Maintenance Info Modal Component**
 
-- Header: `Confirm Add New Fuel Type?`
+- Header: `Confirm Add New Maintenance Info?`
 - Display: `Do you want to create a new fuel type of {fuel_type}?`
 - Buttons
-  - `Cancel` button
-  - `Confirm` button
+  - `cancel` button
+  - `confirm` button
 
 ---
 
@@ -347,7 +348,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 #### Scenario: User clicks the add button
 
 - **Given** I am on the Vehicles.vue as a `admin`
-- **When** click the `Add` button
+- **When** click the `+ New Vehicle` button
 - **Then** a add vehicle modal pops up
 - **And** no API request is sent
 
@@ -356,7 +357,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - **Given** I have searched for a `make`, `model`, `year`, and `fuel type`
 - **And** the inputted `make`, `model`, and `year` do not exist in the database
 - **And** the inputted `fuel type` does not exist in the database
-- **When** I click `Add Vehicle` a new vehicle
+- **When** I click `Add`
 - **Then** a `POST` API request is sent to the server
 - **And** returns a value of `201` with a payload containing `{"message": "Successfully created maintenance-info."}`
 - **And** a `POST`API request is sent to the server
@@ -368,7 +369,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 - **Given** I have searched for a `make`, `model`, and `year`
 - **And** the inputted `make`, `model`, and `year` do not exist in the database
-- **When** I click `Add Vehicle` a new vehicle
+- **When** I click `Add`
 - **Then** a `POST` API request is sent to the server
 - **And** returns a value of `201` with a payload containing `{"message": "Successfully created maintenance-info."}`
 - **And** a `POST`API request is sent to the server
@@ -378,7 +379,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 - **Given** I have searched for a `fuel type`
 - **And** the inputted `fuel type` does not exist in the database
-- **When** I click `Add Vehicle` a new vehicle
+- **When** I click `Add`
 - **Then** a `POST` API request is sent to the server
 - **And** returns a value of `201` with a payload containing `{"message": "Successfully created fuel-type."}`
 - **And** a `POST`API request is sent to the server
@@ -386,25 +387,24 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 #### Scenario: User inputs valid information into the `Add Vehicle` modal
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I have correctly inputted values into the form
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** the `Add Vehicle` modal closes
 - **And** a `PUT` API request is sent to the server
 - **And** returns a value of `201` with a payload containing `{"message": "Successfully created vehicle."}`
 
 #### Scenario: User inputs invalid information into `Add Vehicle` modal
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I have incorrectly inputted values into the form
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** a `</v-alert>` pops up saying `An error occured processing your form.`
-- **And** the form shows a field-level message naming what to fix
 - **And** a no API request is sent
 
 #### Scenario: Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I chose `Utility Vehicles` (`vehicle_kind` `equipment`)
 - **And** I filled VIN, make, model, year, area, purchase date, and service defaults when needed
 - **And** I left license and tag expiration empty
@@ -414,19 +414,19 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 #### Scenario: Admin submits a utility vehicle without a make
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I chose `Utility Vehicles` (`vehicle_kind` `equipment`)
 - **And** I left make empty
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** the form shows `Make is required.`
 - **And** no API request is sent
 - **And** a create request that omits make returns `400` with `make is required`
 
 #### Scenario: User inputs valid information into the `Add Vehicle` modal but a record already exists
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I have correctly inputted values into the form
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** the `Add Vehicle` modal closes
 - **And** a `PUT` API request is sent to the server
 - **And** returns a value of `409` with a payload containing a `human readable error message`
@@ -438,14 +438,14 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 #### Scenario: User clicks the add button
 
 - **Given** I am on the Vehicles.vue as a `maintenance`
-- **When** click the `Add` button
+- **When** click the `+ New Vehicle` button
 - **Then** a add vehicle modal pops up
 - **And** no API request is sent
 
 #### Scenario: User clicks the add button
 
 - **Given** I am on the Vehicles.vue as a `maintenance`
-- **When** click the `Add` button
+- **When** click the `+ New Vehicle` button
 - **Then** a add vehicle modal pops up
 - **And** no API request is sent
 
@@ -453,57 +453,57 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 - **Given** I have searched for a `make`, `model`, and `year`
 - **And** the inputted `make`, `model`, and `year` do not exist in the database
-- **When** I click `Add Vehicle` a new vehicle
+- **When** I click `Add`
 - **Then** the `Confirm Create New Maintenance Info` modal opens
 
 #### Scenario: User inputs valid information into the `Add Vehicle` modal
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I have correctly inputted values into the form
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** the `Add Vehicle` modal closes
 - **And** a `PUT` API request is sent to the server
 - **And** returns a value of `201` with a payload containing `{"message": "Successfully created vehicle."}`
 
 #### Scenario: User inputs invalid information into `Add Vehicle` modal
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I have incorrectly inputted values into the form
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** a `</v-alert>` pops up saying `An error occured processing your form.`
 - **And** a no API request is sent
 
 #### Scenario: User inputs valid information into the `Add Vehicle` modal but a record already exists
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I have correctly inputted values into the form
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** the `Add Vehicle` modal closes
 - **And** a `PUT` API request is sent to the server
 - **And** returns a value of `409` with a payload containing a `human readable error message`
 
 #### Scenario: User inputs valid information into the `Add Vehicle` modal
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I have correctly inputted values into the form
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** the `Add Vehicle` modal closes
 - **And** a `PUT` API request is sent to the server
 - **And** returns a value of `201` with a payload containing `{"message": "Successfully created vehicle."}`
 
 #### Scenario: User inputs invalid information into `Add Vehicle` modal
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I have incorrectly inputted values into the form
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** a `</v-alert>` pops up saying `An error occured processing your form.`
 - **And** a no API request is sent
 
 #### Scenario: User inputs valid information into the `Add Vehicle` modal but a record already exists
 
-- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **Given** I have clicked the `+ New Vehicle` button and I am viewing the `Add Vehicle` modal
 - **And** I have correctly inputted values into the form
-- **When** I click the `Add Vehicle` button
+- **When** I click the `Add` button
 - **Then** the `Add Vehicle` modal closes
 - **And** a `PUT` API request is sent to the server
 - **And** returns a value of `409` with a payload containing a `human readable error message`
@@ -524,7 +524,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 - **Given** I have searched for a `make`, `model`, and `year`
 - **And** the inputted `make`, `model`, and `year` do not exist in the database
-- **When** I click `Update Vehicle` a new vehicle
+- **When** I click `Save`
 - **Then** a `POST` API request is sent to the server
 - **And** returns a value of `201` with a payload containing `{"message": "Successfully created maintenance-info."}`
 - **And** a `POST`API request is sent to the server
@@ -534,7 +534,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 - **Given** I have clicked the `Edit` icon button and I am viewing the `Edit Vehicle` modal
 - **And** I have correctly inputted values into the form
-- **When** I click the `Update Vehicle` button
+- **When** I click the `Save` button
 - **Then** the `Update Vehicle` modal closes
 - **And** a `POST` API request is sent to the server
 - **And** returns a value of `201` with a payload containing `{"message": "Successfully updated vehicle."}`
@@ -543,7 +543,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 - **Given** I have clicked the `Edit` icon button and I am viewing the `Edit Vehicle` modal
 - **And** I have incorrectly inputted values into the form
-- **When** I click the `Update Vehicle` button
+- **When** I click the `Save` button
 - **Then** a `</v-alert>` pops up saying `An error occured processing your form.`
 - **And** a no API request is sent
 
@@ -551,7 +551,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 - **Given** I have clicked the `Edit` icon button and I am viewing the `Edit Vehicle` modal
 - **And** I have correctly inputted values into the form
-- **When** I click the `Update Vehicle` button
+- **When** I click the `Save` button
 - **Then** the `Edit Vehicle` modal closes
 - **And** a `POST` API request is sent to the server
 - **And** returns a value of `409` with a payload containing a `human readable error message`

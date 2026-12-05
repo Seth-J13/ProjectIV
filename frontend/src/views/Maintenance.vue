@@ -3,7 +3,6 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import Utils from "../config/utils.js";
 import maintenanceServices from "../services/maintenanceServices.js";
-import vehicleLogServices from "../services/vehicleLogServices.js";
 import NotesList from "../components/NotesList.vue";
 import VehicleLogs from "./VehicleLogs.vue";
 
@@ -25,33 +24,6 @@ const requests = ref([]);
 function maintenanceNoteFilter(item) {
   const ids = requests.value.map((request) => Number(request.request_id));
   return item?.maintenance_request === true && ids.includes(Number(item.request_id));
-}
-
-function sameId(left, right) {
-  return left != null && right !== "" && Number(left) === Number(right);
-}
-
-function canCompleteNote(note) {
-  const user = Utils.getStore("user");
-  if (user?.role === "admin") {
-    return true;
-  }
-  if (user?.role !== "maintenance") {
-    return false;
-  }
-
-  const userId = user.userId ?? user.id;
-  if (sameId(note?.created_by, userId)) {
-    return true;
-  }
-
-  const request = requests.value.find((row) => sameId(row.request_id ?? row.requestId, note?.request_id));
-  const type = request?.requestType ?? request?.request_type;
-  if (!request || (type && type !== "maintenance")) {
-    return false;
-  }
-
-  return sameId(request.requester_id ?? request.requesterId, userId) || sameId(request.driverId ?? request.driver_id, userId);
 }
 const notes = ref([]);
 const maintenanceNotes = ref(null);
@@ -216,80 +188,6 @@ function closeNote() {
   clearModalAlert();
 }
 
-function requestIdOf(request) {
-  const id = request?.request_id ?? request?.requestId;
-  return id == null || id === "" ? null : id;
-}
-
-function dayNumber(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? "").trim());
-  if (!match) {
-    return null;
-  }
-  return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-}
-
-function rangeDistance(request, todayMs) {
-  const start = dayNumber(request.startDate);
-  const end = dayNumber(request.endDate);
-  if (start == null && end == null) {
-    return null;
-  }
-  if (end == null) {
-    return todayMs < start ? start - todayMs : 0;
-  }
-  if (start == null) {
-    return todayMs > end ? todayMs - end : 0;
-  }
-  const from = Math.min(start, end);
-  const to = Math.max(start, end);
-  if (todayMs < from) {
-    return from - todayMs;
-  }
-  if (todayMs > to) {
-    return todayMs - to;
-  }
-  return 0;
-}
-
-function noteRequestId() {
-  const rows = requests.value.filter((row) => requestIdOf(row) != null);
-  const active = rows.filter((row) => row.currentlyActive === true || row.currentlyActive === 1);
-  const todayMs = dayNumber(today());
-
-  if (active.length) {
-    return requestIdOf(
-      [...active].sort((a, b) => {
-        const aStart = dayNumber(a.startDate);
-        const bStart = dayNumber(b.startDate);
-        const aDist = aStart == null ? Number.POSITIVE_INFINITY : Math.abs(todayMs - aStart);
-        const bDist = bStart == null ? Number.POSITIVE_INFINITY : Math.abs(todayMs - bStart);
-        if (aDist !== bDist) {
-          return aDist - bDist;
-        }
-        return Number(requestIdOf(a)) - Number(requestIdOf(b));
-      })[0]
-    );
-  }
-
-  let best = null;
-  let bestDistance = null;
-  for (const row of rows) {
-    const distance = rangeDistance(row, todayMs);
-    if (distance == null) {
-      continue;
-    }
-    const closer = best == null || distance < bestDistance;
-    const tie = best != null && distance === bestDistance && Number(requestIdOf(row)) < Number(requestIdOf(best));
-    if (closer || tie) {
-      best = row;
-      bestDistance = distance;
-    }
-  }
-
-  return best ? requestIdOf(best) : requestIdOf(rows[0]);
-}
-
 function noteErrors() {
   const errors = [];
   if (isBlank(noteForm.value.subject)) errors.push("Subject is required.");
@@ -310,13 +208,6 @@ async function submitNote() {
   const isEdit = noteMode.value === "edit";
   const subject = noteForm.value.subject.trim();
   const description = noteForm.value.description.trim();
-  const requestId = isEdit ? null : noteRequestId();
-
-  if (!isEdit && requestId == null) {
-    showAlert("modal", "error", "No request is available for this vehicle.");
-    return;
-  }
-
   saving.value = true;
 
   try {
@@ -329,7 +220,7 @@ async function submitNote() {
     } else {
       const user = Utils.getStore("user");
       await maintenanceServices.createNote({
-        request_id: requestId,
+        request_id: requests.value[0]?.request_id,
         subject,
         description,
         text: description,
@@ -377,11 +268,11 @@ async function confirmComplete() {
   saving.value = true;
 
   try {
-    await vehicleLogServices.createLog({
-      serviceDate: today(),
-      vin: props.vin,
-      description: note.description || note.text,
-      completed: true,
+    await maintenanceServices.createVehicleServiceLog({
+      vehicle_id: props.vin,
+      date: today(),
+      type: "maintenance",
+      value: note.subject,
     });
     await maintenanceServices.deleteNote(note.note_id);
     cancelComplete();
@@ -845,10 +736,10 @@ async function removeFuel(fuel) {
         <v-card-actions>
           <v-spacer />
           <template v-if="noteMode === 'view'">
-            <v-btn color="secondary" variant="text" type="button" @click="closeNote">Close</v-btn>
+            <v-btn color="primary" variant="text" type="button" @click="closeNote">Close</v-btn>
           </template>
           <template v-else>
-            <v-btn color="secondary" variant="text" type="button" @click="closeNote">Cancel</v-btn>
+            <v-btn color="primary" variant="text" type="button" @click="closeNote">Cancel</v-btn>
             <v-btn
               color="primary"
               variant="elevated"
@@ -857,7 +748,7 @@ async function removeFuel(fuel) {
               :loading="saving"
               @click="submitNote"
             >
-              {{ noteMode === "edit" ? "Update Note" : "Add Note" }}
+              {{ noteMode === "edit" ? "Save" : "Add" }}
             </v-btn>
           </template>
         </v-card-actions>
@@ -873,7 +764,7 @@ async function removeFuel(fuel) {
         <v-card-text>Confirm Completion?</v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelComplete">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="cancelComplete">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -908,7 +799,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeMileage">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="closeMileage">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -1008,7 +899,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="resetInfoDialogs">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="resetInfoDialogs">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -1017,7 +908,7 @@ async function removeFuel(fuel) {
             :loading="saving"
             @click="submitInfo"
           >
-            Update Maintenance Info
+            Save
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -1035,7 +926,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="cancelConfirm">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -1060,7 +951,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="cancelConfirm">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -1084,7 +975,7 @@ async function removeFuel(fuel) {
           <v-alert v-if="modalAlert" :type="modalAlert.type" density="compact" class="mb-4">
             {{ modalAlert.message }}
           </v-alert>
-          <v-table>
+          <v-table density="comfortable">
             <thead>
               <tr>
                 <th>Fuel Type</th>
@@ -1099,6 +990,7 @@ async function removeFuel(fuel) {
                     icon="mdi-pencil"
                     size="small"
                     variant="text"
+                    color="primary"
                     type="button"
                     aria-label="Edit"
                     @click="openFuelForm('edit', fuel)"
@@ -1107,6 +999,7 @@ async function removeFuel(fuel) {
                     icon="mdi-delete"
                     size="small"
                     variant="text"
+                    color="primary"
                     type="button"
                     aria-label="Delete"
                     @click="removeFuel(fuel)"
@@ -1117,7 +1010,7 @@ async function removeFuel(fuel) {
           </v-table>
         </v-card-text>
         <v-card-actions>
-          <v-btn color="secondary" variant="text" type="button" @click="closeFuelManagement">
+          <v-btn color="primary" variant="text" type="button" @click="closeFuelManagement">
             Back
           </v-btn>
           <v-spacer />
@@ -1154,7 +1047,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeFuelForm">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="closeFuelForm">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -1162,7 +1055,7 @@ async function removeFuel(fuel) {
             type="button"
             @click="submitFuel"
           >
-            {{ fuelMode === "edit" ? "update" : "add" }}
+            {{ fuelMode === "edit" ? "Save" : "Add" }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -1171,6 +1064,17 @@ async function removeFuel(fuel) {
     <v-row align="center" class="mb-4">
       <v-col>
         <h1 class="text-h4">Maintenance Management</h1>
+      </v-col>
+      <v-col cols="auto">
+        <v-btn
+          color="primary"
+          variant="elevated"
+          class="oc-cta"
+          type="button"
+          @click="maintenanceNotes?.openAdd()"
+        >
+          + New Note
+        </v-btn>
       </v-col>
     </v-row>
 
@@ -1196,7 +1100,7 @@ async function removeFuel(fuel) {
 
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />
 
-    <v-card class="mb-6" rounded="lg">
+    <v-card class="mb-6" rounded="lg" elevation="2">
       <v-card-item>
         <v-card-title>Maintenance Info</v-card-title>
       </v-card-item>
@@ -1219,7 +1123,7 @@ async function removeFuel(fuel) {
       </v-card-text>
     </v-card>
 
-    <v-card rounded="lg">
+    <v-card rounded="lg" elevation="2">
       <v-card-item>
         <v-card-title>Maintenance Notes</v-card-title>
         <template #append>
@@ -1230,53 +1134,52 @@ async function removeFuel(fuel) {
             type="button"
             @click="openNote('add')"
           >
-            Add Note
+            + New Note
           </v-btn>
         </template>
       </v-card-item>
-      <v-card-text>
-        <v-alert v-if="!loading && notes.length === 0" type="info" density="compact" class="mb-4">
-          No maintenance notes to display
-        </v-alert>
-        <v-table>
-          <thead>
-            <tr>
-              <th>Subject</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="note in notes"
-              :key="note.note_id"
-              class="note-row"
-              :data-note-subject="note.subject"
-              @click="openNote('view', note)"
-            >
-              <td>{{ note.subject }}</td>
-              <td>
-                <v-btn
-                  icon="mdi-pencil"
-                  size="small"
-                  variant="text"
-                  type="button"
-                  aria-label="Edit Note"
-                  @click.stop="openNote('edit', note)"
-                />
-                <v-btn
-                  v-if="canCompleteNote(note)"
-                  icon="mdi-delete"
-                  size="small"
-                  variant="text"
-                  type="button"
-                  aria-label="Delete Note"
-                  @click.stop="openComplete(note)"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </v-table>
-      </v-card-text>
+      <v-table density="comfortable">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="note in notes"
+            :key="note.note_id"
+            class="note-row cursor-pointer"
+            :data-note-subject="note.subject"
+            @click="openNote('view', note)"
+          >
+            <td>{{ note.subject }}</td>
+            <td>
+              <v-btn
+                icon="mdi-pencil"
+                size="small"
+                variant="text"
+                color="primary"
+                type="button"
+                aria-label="Edit Note"
+                @click.stop="openNote('edit', note)"
+              />
+              <v-btn
+                icon="mdi-delete"
+                size="small"
+                variant="text"
+                color="primary"
+                type="button"
+                aria-label="Delete Note"
+                @click.stop="openComplete(note)"
+              />
+            </td>
+          </tr>
+          <tr v-if="!loading && notes.length === 0">
+            <td colspan="2" class="text-medium-emphasis">No maintenance notes to display</td>
+          </tr>
+        </tbody>
+      </v-table>
     </v-card>
 
     <NotesList
@@ -1287,7 +1190,6 @@ async function removeFuel(fuel) {
       :show-create="false"
       :maintenance-request="true"
       :vehicle-id="vin"
-      :requests="requests"
       :filter="maintenanceNoteFilter"
     />
   </v-container>
@@ -1312,7 +1214,6 @@ async function removeFuel(fuel) {
 .modal-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
 }
 
 .modal-card {

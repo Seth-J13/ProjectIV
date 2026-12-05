@@ -53,7 +53,7 @@ Update this file when a feature that defines schema merges to `dev`.
 | `purchased_date`      | DATE          | Required; Cannot be in the future                                                             |
 | `color`               | VARCHAR(20)   | NULLABLE;                                                                                     |
 | `license_plate_num`   | VARCHAR(8)    | NULLABLE; Unique                                                                              |
-| `tag_exp_month`       | DATE          | Required for `car`; nullable for `equipment`                                                  |
+| `tag_exp_month`       | DATE          | Required                                                                                      |
 | `area_id`             | INTEGER FK    | Foreign Key, NOT NULLABLE                                                                     |
 | `most_recent_dest_id` | INTEGER       | NULLABLE;                                                                                     |
 | `available`           | BIT           | Required                                                                                      |

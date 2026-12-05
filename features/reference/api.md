@@ -17,7 +17,7 @@ Flat JSON responses (no `{ success, data }` envelope). Errors are `{ "message": 
 | `PUT`    | `/api/users/:id`                   | Yes (`Bearer` session token, role `admin`) | Update one user's name, email, and role                           | Feature 3  |
 | `GET`    | `/api/vehicles/`        | Yes (`admin` or `maintenance`)             | List all vehicles                                                 | Feature 4  |
 | `GET`    | `/api/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Get one vehicle by VIN                                            | Feature 4  |
-| `PUT`    | `/api/vehicles/`        | Yes (`admin` or `maintenance`)             | Create a vehicle (`vehicle_kind` `car` or `equipment`; both require make, model, and year; equipment may omit tag and license) | Feature 4  |
+| `PUT`    | `/api/vehicles/`        | Yes (`admin` or `maintenance`)             | Create a vehicle                                                  | Feature 4  |
 | `POST`   | `/api/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Update a vehicle                                                  | Feature 4  |
 | `DELETE` | `/api/vehicles/:vin`    | Yes (`admin` or `maintenance`)             | Delete a vehicle                                                  | Feature 4  |
 | `GET`    | `/api/fuels/`           | Yes (`admin` or `maintenance`)             | List fuel types                                                   | Feature 4  |

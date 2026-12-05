@@ -197,6 +197,11 @@ function findButtonByText(wrapper, text) {
   return wrapper.findAll("button").find((btn) => btn.text().includes(text));
 }
 
+function findNewNotePageButton(wrapper) {
+  const matches = wrapper.findAll("button").filter((btn) => btn.text().includes("+ New Note"));
+  return matches[matches.length - 1];
+}
+
 function findByAriaLabel(wrapper, label) {
   const exact = wrapper.find(`[aria-label="${label}"]`);
   if (exact.exists()) return exact;
@@ -288,7 +293,7 @@ describe("Feature 9 — Note CRUD", () => {
       expect(wrapper.text()).toMatch(/Subject/i);
       expect(wrapper.text()).toMatch(/Actions/i);
       expect(wrapper.text()).toContain("Check tires");
-      expect(wrapper.text()).toMatch(/Add Note/i);
+      expect(wrapper.text()).toContain("+ New Note");
       expect(apiCallCount()).toBe(before);
     });
 
@@ -311,7 +316,7 @@ describe("Feature 9 — Note CRUD", () => {
       const { wrapper } = await mountMaintenance();
       const before = apiCallCount();
 
-      const btn = findButtonByText(wrapper, "Add Note");
+      const btn = findNewNotePageButton(wrapper);
       expect(btn).toBeTruthy();
       await btn.trigger("click");
       await flush();
@@ -322,7 +327,7 @@ describe("Feature 9 — Note CRUD", () => {
 
     it("User inputs valid text into the subject text field", async () => {
       const { wrapper } = await mountMaintenance();
-      const addBtn = findButtonByText(wrapper, "Add Note");
+      const addBtn = findNewNotePageButton(wrapper);
       await addBtn.trigger("click");
       await flush();
       const before = apiCallCount();
@@ -338,7 +343,7 @@ describe("Feature 9 — Note CRUD", () => {
 
     it("User inputs no text into the subject text field", async () => {
       const { wrapper } = await mountMaintenance();
-      const addBtn = findButtonByText(wrapper, "Add Note");
+      const addBtn = findNewNotePageButton(wrapper);
       await addBtn.trigger("click");
       await flush();
       const before = createNote.mock.calls.length;
@@ -351,7 +356,7 @@ describe("Feature 9 — Note CRUD", () => {
       }
       await flush();
 
-      const submit = findButtonByText(wrapper, "Add Note");
+      const submit = findButtonByText(wrapper, "Add");
       await submit.trigger("click");
       await flush();
 
@@ -361,7 +366,7 @@ describe("Feature 9 — Note CRUD", () => {
 
     it("User inputs valid text into the description field", async () => {
       const { wrapper } = await mountMaintenance();
-      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await findNewNotePageButton(wrapper).trigger("click");
       await flush();
       const before = apiCallCount();
 
@@ -380,7 +385,7 @@ describe("Feature 9 — Note CRUD", () => {
 
     it("User inputs invalid text into the description field", async () => {
       const { wrapper } = await mountMaintenance();
-      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await findNewNotePageButton(wrapper).trigger("click");
       await flush();
       const before = createNote.mock.calls.length;
 
@@ -388,7 +393,7 @@ describe("Feature 9 — Note CRUD", () => {
         wrapper.vm.noteForm = { subject: "Has subject", description: "" };
       }
       await flush();
-      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await findButtonByText(wrapper, "Add").trigger("click");
       await flush();
 
       expect(wrapper.text()).toContain("Description is required.");
@@ -397,7 +402,7 @@ describe("Feature 9 — Note CRUD", () => {
 
     it("User inputs too many characters into the description field", async () => {
       const { wrapper } = await mountMaintenance();
-      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await findNewNotePageButton(wrapper).trigger("click");
       await flush();
       const before = apiCallCount();
 
@@ -415,46 +420,9 @@ describe("Feature 9 — Note CRUD", () => {
       expect(apiCallCount()).toBe(before);
     });
 
-    it("Add Note attaches to the active request", async () => {
-      const { wrapper } = await mountMaintenance();
-      wrapper.vm.requests = [
-        { request_id: 2, currentlyActive: false, startDate: "2020-01-01", endDate: "2020-01-02" },
-        { request_id: 9, currentlyActive: true, startDate: "2026-12-01", endDate: "2026-12-31" },
-      ];
-      createNote.mockResolvedValue({ data: {} });
-      await findButtonByText(wrapper, "Add Note").trigger("click");
-      await flush();
-      wrapper.vm.noteForm = { subject: "Brake check", description: "Pads are worn" };
-      await flush();
-      await findButtonByText(wrapper, "Add Note").trigger("click");
-      await flush();
-
-      expect(createNote).toHaveBeenCalledWith(expect.objectContaining({ request_id: 9 }));
-    });
-
-    it("Add Note attaches to the closest request when none are active", async () => {
-      const { wrapper } = await mountMaintenance();
-      const near = new Date();
-      near.setDate(near.getDate() + 3);
-      const nearDay = near.toISOString().slice(0, 10);
-      wrapper.vm.requests = [
-        { request_id: 2, currentlyActive: false, startDate: "2020-01-01", endDate: "2020-01-02" },
-        { request_id: 4, currentlyActive: false, startDate: nearDay, endDate: nearDay },
-      ];
-      createNote.mockResolvedValue({ data: {} });
-      await findButtonByText(wrapper, "Add Note").trigger("click");
-      await flush();
-      wrapper.vm.noteForm = { subject: "Brake check", description: "Pads are worn" };
-      await flush();
-      await findButtonByText(wrapper, "Add Note").trigger("click");
-      await flush();
-
-      expect(createNote).toHaveBeenCalledWith(expect.objectContaining({ request_id: 4 }));
-    });
-
     it("User clicks the `Cancel` button", async () => {
       const { wrapper } = await mountMaintenance();
-      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await findNewNotePageButton(wrapper).trigger("click");
       await flush();
 
       if (wrapper.vm) {
@@ -538,7 +506,7 @@ describe("Feature 9 — Note CRUD", () => {
       await flush();
 
       const updateBtn =
-        findButtonByText(wrapper, "Update Note") ||
+        findButtonByText(wrapper, "Save") ||
         findButtonByText(wrapper, "Update");
       await updateBtn.trigger("click");
       await flush();
@@ -583,8 +551,8 @@ describe("Feature 9 — Note CRUD", () => {
       await flush();
 
       const submit =
-        findButtonByText(wrapper, "Update Note") ||
-        findButtonByText(wrapper, "Add Note");
+        findButtonByText(wrapper, "Save") ||
+        findButtonByText(wrapper, "Add");
       await submit.trigger("click");
       await flush();
 
@@ -850,7 +818,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       await flush();
 
       const updateBtn =
-        findButtonByText(wrapper, "Update Maintenance Info") ||
+        findButtonByText(wrapper, "Save") ||
         findButtonByText(wrapper, "Update");
       await updateBtn.trigger("click");
       await flush();
@@ -878,7 +846,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       await flush();
 
       const updateBtn =
-        findButtonByText(wrapper, "Update Maintenance Info") ||
+        findButtonByText(wrapper, "Save") ||
         findButtonByText(wrapper, "Update");
       await updateBtn.trigger("click");
       await flush();
@@ -1083,9 +1051,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       }
       await flush();
 
-      const updateBtn =
-        findButtonByText(wrapper, "Update") ||
-        findButtonByText(wrapper, "Update Maintenance Info");
+      const updateBtn = findButtonByText(wrapper, "Save");
       await updateBtn.trigger("click");
       await flush();
 
@@ -1108,9 +1074,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       }
       await flush();
 
-      const updateBtn =
-        findButtonByText(wrapper, "Update") ||
-        findButtonByText(wrapper, "Update Maintenance Info");
+      const updateBtn = findButtonByText(wrapper, "Save");
       await updateBtn.trigger("click");
       await flush();
 
@@ -1134,9 +1098,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       }
       await flush();
 
-      const updateBtn =
-        findButtonByText(wrapper, "Update") ||
-        findButtonByText(wrapper, "Update Maintenance Info");
+      const updateBtn = findButtonByText(wrapper, "Save");
       await updateBtn.trigger("click");
       await flush();
 

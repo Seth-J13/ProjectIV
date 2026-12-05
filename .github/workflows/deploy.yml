@@ -25,7 +25,7 @@ jobs:
 
       - name: Install and build
         env:
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_CLIENT_ID: ${{secrets.GOOGLE_CLIENT_ID}}
         run: |
           npm install
           npm run build
@@ -54,8 +54,8 @@ jobs:
       PORT: ${{ secrets.PORT }}
       NODE_ENV: production
       SEQUELIZE_SYNC_ALTER: ${{ secrets.SEQUELIZE_SYNC_ALTER }}
-      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      GOOGLE_CLIENT_ID: ${{secrets.GOOGLE_CLIENT_ID}}
+      GOOGLE_CLIENT_SECRET: ${{secrets.GOOGLE_CLIENT_SECRET}}
 
     defaults:
       run:
@@ -107,21 +107,7 @@ jobs:
           command: |
             cd ${{ secrets.BACKEND_DEPLOY_TARGET }}
             npm install --omit=dev
-            sudo systemctl stop vehicle-t3-backend || true
+            sudo systemctl stop vehicle-t3-backend
             sudo cp vehicle-t3-backend.service /lib/systemd/system/vehicle-t3-backend.service
             sudo systemctl daemon-reload
             sudo systemctl restart vehicle-t3-backend
-            sleep 5
-            PORT_NOW=$(grep '^PORT=' .env | cut -d= -f2)
-            echo "health /api $(curl -sS -m 5 -o /tmp/api-health.txt -w '%{http_code}' http://127.0.0.1:${PORT_NOW}/api/health || echo fail)"
-            cat /tmp/api-health.txt || true
-            echo
-            echo "health /vehicle-t3/api $(curl -sS -m 5 -o /tmp/api-health.txt -w '%{http_code}' http://127.0.0.1:${PORT_NOW}/vehicle-t3/api/health || echo fail)"
-            cat /tmp/api-health.txt || true
-            echo
-            sudo sed -i -E "s#(ProxyPass[[:space:]]+/vehicle-t3[[:space:]]+)https?://[^/]+#\1http://127.0.0.1:${PORT_NOW}#" /etc/apache2/sites-enabled/000-default.conf /etc/apache2/sites-enabled/000-default-le-ssl.conf
-            sudo apache2ctl configtest
-            sudo systemctl reload apache2
-            echo "public health $(curl -sS -m 5 -o /tmp/api-health.txt -w '%{http_code}' https://project4.eaglesoftwareteam.com/vehicle-t3/api/health || echo fail)"
-            cat /tmp/api-health.txt || true
-            echo
