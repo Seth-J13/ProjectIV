@@ -979,31 +979,40 @@ async function removeFuel(fuel) {
             <thead>
               <tr>
                 <th>Fuel Type</th>
-                <th>Actions</th>
+                <th class="table-actions">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="fuel in fuels" :key="fuel.fuel_id">
                 <td>{{ fuel.fuel_type }}</td>
-                <td>
-                  <v-btn
-                    icon="mdi-pencil"
-                    size="small"
-                    variant="text"
-                    color="primary"
-                    type="button"
-                    aria-label="Edit"
-                    @click="openFuelForm('edit', fuel)"
-                  />
-                  <v-btn
-                    icon="mdi-delete"
-                    size="small"
-                    variant="text"
-                    color="primary"
-                    type="button"
-                    aria-label="Delete"
-                    @click="removeFuel(fuel)"
-                  />
+                <td class="table-actions">
+                  <v-tooltip text="Edit" location="top">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="mdi-pencil"
+                        size="small"
+                        variant="text"
+                        type="button"
+                        aria-label="Edit"
+                        @click="openFuelForm('edit', fuel)"
+                      />
+                    </template>
+                  </v-tooltip>
+                  <v-tooltip text="Delete" location="top">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="mdi-delete"
+                        class="icon-delete"
+                        size="small"
+                        variant="text"
+                        type="button"
+                        aria-label="Delete"
+                        @click="removeFuel(fuel)"
+                      />
+                    </template>
+                  </v-tooltip>
                 </td>
               </tr>
             </tbody>
@@ -1142,7 +1151,7 @@ async function removeFuel(fuel) {
         <thead>
           <tr>
             <th>Subject</th>
-            <th>Actions</th>
+            <th class="table-actions">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -1154,25 +1163,34 @@ async function removeFuel(fuel) {
             @click="openNote('view', note)"
           >
             <td>{{ note.subject }}</td>
-            <td>
-              <v-btn
-                icon="mdi-pencil"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                aria-label="Edit Note"
-                @click.stop="openNote('edit', note)"
-              />
-              <v-btn
-                icon="mdi-delete"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                aria-label="Delete Note"
-                @click.stop="openComplete(note)"
-              />
+            <td class="table-actions">
+              <v-tooltip text="Edit" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-pencil"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Edit Note"
+                    @click.stop="openNote('edit', note)"
+                  />
+                </template>
+              </v-tooltip>
+              <v-tooltip text="Delete" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-delete"
+                    class="icon-delete"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Delete Note"
+                    @click.stop="openComplete(note)"
+                  />
+                </template>
+              </v-tooltip>
             </td>
           </tr>
           <tr v-if="!loading && notes.length === 0">

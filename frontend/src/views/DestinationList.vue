@@ -294,7 +294,7 @@ onUnmounted(() => {
             <th @click="toggleSort('state')">State</th>
             <th @click="toggleSort('zip')">Zip Code</th>
             <th>Visited</th>
-            <th>Actions</th>
+            <th class="table-actions">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -306,27 +306,36 @@ onUnmounted(() => {
             <td>{{ row.state }}</td>
             <td>{{ row.zip }}</td>
             <td>{{ row.last_visited || "not visited" }}</td>
-            <td>
-              <v-btn
-                icon="mdi-pencil"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                data-destination-opener
-                aria-label="Edit"
-                @click.stop="openEdit(row)"
-              />
-              <v-btn
-                icon="mdi-delete"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                data-destination-opener
-                aria-label="Delete"
-                @click.stop="openDelete(row)"
-              />
+            <td class="table-actions">
+              <v-tooltip text="Edit" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-pencil"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    data-destination-opener
+                    aria-label="Edit"
+                    @click.stop="openEdit(row)"
+                  />
+                </template>
+              </v-tooltip>
+              <v-tooltip text="Delete" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-delete"
+                    class="icon-delete"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    data-destination-opener
+                    aria-label="Delete"
+                    @click.stop="openDelete(row)"
+                  />
+                </template>
+              </v-tooltip>
             </td>
           </tr>
         </tbody>
@@ -342,7 +351,11 @@ onUnmounted(() => {
       style="position: fixed; bottom: 16px; left: 16px; z-index: 40; padding: 12px"
     >
       {{ toast }}
-      <v-btn size="small" icon aria-label="Close" @click="clearToast">×</v-btn>
+      <v-tooltip text="Close" location="top">
+        <template #activator="{ props }">
+          <v-btn v-bind="props" size="small" icon aria-label="Close" @click="clearToast">×</v-btn>
+        </template>
+      </v-tooltip>
     </div>
 
     <v-dialog v-model="showForm" max-width="560" persistent>

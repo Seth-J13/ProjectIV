@@ -783,7 +783,7 @@ onMounted(() => {
             <th>Purchase Date</th>
             <th>Color</th>
             <th>Area</th>
-            <th>Actions</th>
+            <th class="table-actions">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -801,34 +801,47 @@ onMounted(() => {
             <td>{{ dateOnly(vehicle.purchased_date) }}</td>
             <td>{{ vehicle.color || "No Color" }}</td>
             <td>{{ areaName(vehicle) }}</td>
-            <td>
-              <v-btn
-                icon="mdi-wrench"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                aria-label="Maintenance"
-                @click="openMaintenance(vehicle)"
-              />
-              <v-btn
-                icon="mdi-pencil"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                aria-label="Edit"
-                @click="openEdit(vehicle)"
-              />
-              <v-btn
-                icon="mdi-delete"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                aria-label="Delete"
-                @click="removeVehicle(vehicle)"
-              />
+            <td class="table-actions">
+              <v-tooltip text="Maintenance" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-wrench"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Maintenance"
+                    @click="openMaintenance(vehicle)"
+                  />
+                </template>
+              </v-tooltip>
+              <v-tooltip text="Edit" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-pencil"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Edit"
+                    @click="openEdit(vehicle)"
+                  />
+                </template>
+              </v-tooltip>
+              <v-tooltip text="Delete" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-delete"
+                    class="icon-delete"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Delete"
+                    @click="removeVehicle(vehicle)"
+                  />
+                </template>
+              </v-tooltip>
             </td>
           </tr>
         </tbody>

@@ -10,7 +10,7 @@ export default (sequelize, Sequelize) => {
       token: {
         type: Sequelize.STRING(512),
         allowNull: false,
-        unique: true,
+        unique: "sessions_token_uk",
       },
       email: {
         type: Sequelize.STRING,
