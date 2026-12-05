@@ -21,7 +21,7 @@ export default {
 </script>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, computed } from "vue";
+import { onBeforeUnmount, onMounted, ref, computed } from "vue";
 import areaServices from "../services/areaServices.js";
 import ImagesTooltip from "../components/ImagesTooltip.vue";
 import ImagesContainer from "../components/ImagesContainer.vue";
@@ -33,8 +33,6 @@ const errorMessage = ref("");
 const createOpen = ref(false);
 const editOpen = ref(false);
 const saving = ref(false);
-const createDialog = ref(null);
-const editDialog = ref(null);
 const createError = ref("");
 const editError = ref("");
 
@@ -54,7 +52,6 @@ const createImages = ref(null);
 const createLogoInput = ref(null);
 const editLogoInput = ref(null);
 const pendingCreateImages = ref([]);
-const detailsDialog = ref(null);
 const detailsOpen = ref(false);
 const detailsArea = ref(null);
 const hoveredAreaId = ref(null);
@@ -139,21 +136,12 @@ async function loadAreas() {
   }
 }
 
-async function showDialog(dialog) {
-  await nextTick();
-
-  if (typeof dialog.value?.showModal === "function" && !dialog.value.open) {
-    dialog.value.showModal();
-  }
-}
-
-async function openCreate() {
+function openCreate() {
   createForm.value = emptyForm();
   pendingCreateImages.value = [];
   createError.value = "";
   errorMessage.value = "";
   createOpen.value = true;
-  await showDialog(createDialog);
 }
 
 function hoverArea(event, area) {
@@ -167,27 +155,16 @@ function moveAreaHover(event) {
   hoverX.value = event.clientX;
 }
 
-async function openDetails(area) {
+function openDetails(area) {
   detailsArea.value = area;
   detailsOpen.value = true;
-  await showDialog(detailsDialog);
 }
 
 function closeDetails() {
   detailsOpen.value = false;
-
-  if (detailsDialog.value?.open) {
-    detailsDialog.value.close();
-  }
 }
 
-function dismissDetailsOnBackdrop(event) {
-  if (event.target === detailsDialog.value) {
-    closeDetails();
-  }
-}
-
-async function openArea(area) {
+function openArea(area) {
   editForm.value = {
     id: area.id,
     name: area.name,
@@ -197,31 +174,16 @@ async function openArea(area) {
   editError.value = "";
   errorMessage.value = "";
   editOpen.value = true;
-  await showDialog(editDialog);
 }
 
 function closeCreate() {
   createOpen.value = false;
   createError.value = "";
-
-  if (createDialog.value?.open) {
-    createDialog.value.close();
-  }
 }
 
 function closeEdit() {
   editOpen.value = false;
   editError.value = "";
-
-  if (editDialog.value?.open) {
-    editDialog.value.close();
-  }
-}
-
-function dismissEditOnBackdrop(event) {
-  if (event.target === editDialog.value) {
-    closeEdit();
-  }
 }
 
 async function saveCreate() {
@@ -270,16 +232,24 @@ async function saveEdit() {
   }
 }
 
-async function deleteArea() {
+async function deleteArea(area = editForm.value) {
   saving.value = true;
   editError.value = "";
+  errorMessage.value = "";
 
   try {
-    await areaServices.removeArea(editForm.value.id);
-    areas.value = areas.value.filter((area) => area.id !== editForm.value.id);
-    closeEdit();
+    await areaServices.removeArea(area.id);
+    areas.value = areas.value.filter((item) => item.id !== area.id);
+    if (editForm.value.id === area.id) {
+      closeEdit();
+    }
   } catch (error) {
-    editError.value = error.response?.data?.message || "Unable to delete the area.";
+    const message = error.response?.data?.message || "Unable to delete the area.";
+    if (editOpen.value && editForm.value.id === area.id) {
+      editError.value = message;
+    } else {
+      errorMessage.value = message;
+    }
   } finally {
     saving.value = false;
   }
@@ -293,35 +263,35 @@ onBeforeUnmount(() => {
 
 <template>
   <v-container class="py-10">
-    <v-row align="center" class="mb-6">
+    <v-row align="center" class="mb-4">
       <v-col>
         <h1 class="text-h4">Areas</h1>
       </v-col>
       <v-col cols="auto">
         <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="openCreate">
-          Create area
+          + Create Area
         </v-btn>
       </v-col>
     </v-row>
 
-    <v-alert v-if="errorMessage" type="error" density="compact" class="mb-4">
-      {{ errorMessage }}
-    </v-alert>
+    <v-alert v-if="errorMessage" type="error" class="mb-4">{{ errorMessage }}</v-alert>
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />
+    <v-alert v-if="!loading && areas.length === 0" type="info" class="mb-4">
+      No areas to display
+    </v-alert>
 
     <v-table>
       <thead>
         <tr>
           <th>Name</th>
           <th>Notice email</th>
-          <th></th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         <tr
           v-for="area in areas"
           :key="area.id"
-          @click="openArea(area)"
           @mouseenter="hoverArea($event, area)"
           @mousemove="moveAreaHover"
           @mouseleave="releaseHover"
@@ -329,36 +299,34 @@ onBeforeUnmount(() => {
           <td>{{ area.name }}</td>
           <td>{{ area.noticeEmail }}</td>
           <td>
-            <v-btn color="secondary" variant="text" type="button" @click.stop="openDetails(area)">
-              Details
-            </v-btn>
+            <v-btn
+              icon="mdi-information-outline"
+              size="small"
+              variant="text"
+              type="button"
+              aria-label="Details"
+              @click="openDetails(area)"
+            />
+            <v-btn
+              icon="mdi-pencil"
+              size="small"
+              variant="text"
+              type="button"
+              aria-label="Edit"
+              @click="openArea(area)"
+            />
+            <v-btn
+              icon="mdi-delete"
+              size="small"
+              variant="text"
+              type="button"
+              aria-label="Delete"
+              @click="deleteArea(area)"
+            />
           </td>
         </tr>
       </tbody>
     </v-table>
-
-    <dialog
-      ref="detailsDialog"
-      class="area-dialog"
-      aria-labelledby="area-details-title"
-      @cancel.prevent="closeDetails"
-      @click="dismissDetailsOnBackdrop"
-    >
-      <v-card v-if="detailsOpen && detailsArea" rounded="lg" max-width="480">
-        <v-card-item>
-          <v-card-title id="area-details-title">{{ detailsArea.name }}</v-card-title>
-        </v-card-item>
-        <v-card-text>
-          <p>{{ detailsArea.noticeEmail }}</p>
-          <img v-if="detailsArea.logo" class="area-logo" :src="logoSrc(detailsArea.logo)" alt="Logo" />
-          <ImagesContainer readonly type="area" :parent-id="detailsArea.id" />
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeDetails">Close</v-btn>
-        </v-card-actions>
-      </v-card>
-    </dialog>
 
     <ImagesTooltip
       v-if="hoveredAreaId"
@@ -372,23 +340,59 @@ onBeforeUnmount(() => {
       @release="releaseHover"
     />
 
-    <dialog ref="createDialog" class="area-dialog" aria-labelledby="create-area-title" @cancel.prevent="closeCreate">
-      <v-card v-if="createOpen" rounded="lg" max-width="480">
+    <v-dialog v-model="detailsOpen" max-width="480">
+      <v-card v-if="detailsOpen && detailsArea" id="area-details-dialog">
         <v-card-item>
-          <v-card-title id="create-area-title">Create area</v-card-title>
+          <v-card-title>{{ detailsArea.name }}</v-card-title>
         </v-card-item>
         <v-card-text>
-          <v-text-field v-model="createForm.name" label="Name" />
-          <v-text-field v-model="createForm.noticeEmail" label="Notice email" />
-          <input ref="createLogoInput" type="file" accept="image/*" hidden @change="chooseLogo($event, createForm)" />
-          <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="createLogoInput?.click()">
-            Logo
-          </v-btn>
-          <img v-if="createForm.logo" class="area-logo" :src="logoSrc(createForm.logo)" alt="Logo" />
-          <ImagesContainer ref="createImages" v-model="pendingCreateImages" defer type="area" />
-          <v-alert v-if="createError" type="error" density="compact" class="mt-4">
-            {{ createError }}
-          </v-alert>
+          <p class="mb-2">{{ detailsArea.noticeEmail }}</p>
+          <img v-if="detailsArea.logo" class="area-logo" :src="logoSrc(detailsArea.logo)" alt="Logo" />
+          <ImagesContainer readonly type="area" :parent-id="detailsArea.id" />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn color="secondary" variant="text" type="button" @click="closeDetails">Close</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-model="createOpen" max-width="720">
+      <v-card v-if="createOpen" id="create-area-dialog">
+        <v-card-item>
+          <v-card-title>Create area</v-card-title>
+        </v-card-item>
+        <v-card-text>
+          <v-alert v-if="createError" type="error" class="mb-4">{{ createError }}</v-alert>
+
+          <p class="text-subtitle-2 text-primary font-weight-bold mb-2">Area</p>
+          <p class="text-caption text-medium-emphasis mb-2">Name and notice email are required.</p>
+          <v-row>
+            <v-col cols="12" md="6">
+              <v-text-field v-model="createForm.name" label="Name" />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-text-field v-model="createForm.noticeEmail" label="Notice email" />
+            </v-col>
+          </v-row>
+
+          <p class="text-subtitle-2 text-primary font-weight-bold mb-2 mt-4">Images</p>
+          <div class="form-images">
+            <div class="area-logo">
+              <img v-if="createForm.logo" :src="logoSrc(createForm.logo)" alt="Logo" />
+              <input ref="createLogoInput" type="file" accept="image/*" hidden @change="chooseLogo($event, createForm)" />
+              <v-btn color="primary" variant="outlined" type="button" @click="createLogoInput?.click()">
+                Logo
+              </v-btn>
+            </div>
+            <ImagesContainer
+              ref="createImages"
+              v-model="pendingCreateImages"
+              class="area-images"
+              defer
+              type="area"
+            />
+          </div>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
@@ -405,44 +409,49 @@ onBeforeUnmount(() => {
           </v-btn>
         </v-card-actions>
       </v-card>
-    </dialog>
+    </v-dialog>
 
-    <dialog
-      ref="editDialog"
-      class="area-dialog"
-      aria-labelledby="edit-area-title"
-      @cancel.prevent="closeEdit"
-      @click="dismissEditOnBackdrop"
-    >
-      <v-card v-if="editOpen" rounded="lg" max-width="480">
+    <v-dialog v-model="editOpen" max-width="720">
+      <v-card v-if="editOpen" id="edit-area-dialog">
         <v-card-item>
-          <v-card-title id="edit-area-title">{{ editForm.name }}</v-card-title>
+          <v-card-title>Edit area</v-card-title>
         </v-card-item>
         <v-card-text>
-          <v-text-field v-model="editForm.name" label="Name" />
-          <v-text-field v-model="editForm.noticeEmail" label="Notice email" />
-          <input ref="editLogoInput" type="file" accept="image/*" hidden @change="chooseLogo($event, editForm)" />
-          <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click="editLogoInput?.click()">
-            Logo
-          </v-btn>
-          <img v-if="editForm.logo" class="area-logo" :src="logoSrc(editForm.logo)" alt="Logo" />
-          <ImagesContainer
-            v-if="editForm.id"
-            ref="areaImages"
-            defer
-            type="area"
-            :parent-id="editForm.id"
-          />
-          <v-alert v-if="editError" type="error" density="compact" class="mt-4">
-            {{ editError }}
-          </v-alert>
+          <v-alert v-if="editError" type="error" class="mb-4">{{ editError }}</v-alert>
+
+          <p class="text-subtitle-2 text-primary font-weight-bold mb-2">Area</p>
+          <p class="text-caption text-medium-emphasis mb-2">Name and notice email are required.</p>
+          <v-row>
+            <v-col cols="12" md="6">
+              <v-text-field v-model="editForm.name" label="Name" />
+            </v-col>
+            <v-col cols="12" md="6">
+              <v-text-field v-model="editForm.noticeEmail" label="Notice email" />
+            </v-col>
+          </v-row>
+
+          <p class="text-subtitle-2 text-primary font-weight-bold mb-2 mt-4">Images</p>
+          <div class="form-images">
+            <div class="area-logo">
+              <img v-if="editForm.logo" :src="logoSrc(editForm.logo)" alt="Logo" />
+              <input ref="editLogoInput" type="file" accept="image/*" hidden @change="chooseLogo($event, editForm)" />
+              <v-btn color="primary" variant="outlined" type="button" @click="editLogoInput?.click()">
+                Logo
+              </v-btn>
+            </div>
+            <ImagesContainer
+              v-if="editForm.id"
+              ref="areaImages"
+              class="area-images"
+              defer
+              type="area"
+              :parent-id="editForm.id"
+            />
+          </div>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn color="secondary" variant="text" type="button" @click="closeEdit">Close</v-btn>
-          <v-btn color="secondary" variant="text" type="button" :loading="saving" @click="deleteArea">
-            Delete
-          </v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -455,30 +464,32 @@ onBeforeUnmount(() => {
           </v-btn>
         </v-card-actions>
       </v-card>
-    </dialog>
+    </v-dialog>
   </v-container>
 </template>
 
 <style scoped>
-.area-dialog {
-  border: none;
-  padding: 0;
-  background: transparent;
-  max-width: 480px;
-  width: calc(100% - 32px);
-  max-height: calc(100% - 32px);
-  overflow: auto;
-}
-
-.area-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.32);
+.form-images {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
 }
 
 .area-logo {
+  width: 220px;
+  flex: 0 0 220px;
+}
+
+.area-logo img {
   display: block;
-  width: 120px;
+  width: 100%;
   height: 120px;
   object-fit: contain;
-  margin: 8px 0;
+  margin-bottom: 8px;
+}
+
+.area-images {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 </style>

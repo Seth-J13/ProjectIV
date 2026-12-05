@@ -65,7 +65,6 @@ async function mountApp(path = "/landing") {
     attachTo: document.body,
     global: {
       plugins: [createVuetify({ components, directives }), router],
-      stubs: { teleport: true },
     },
   });
 
@@ -74,15 +73,15 @@ async function mountApp(path = "/landing") {
 }
 
 async function clickLabel(label) {
-  const matches = wrapper.findAll("a, button, [role='button']").filter((node) => {
-    return node.text().replace(/\s+/g, " ").trim() === label;
+  const matches = [...document.querySelectorAll("a, button, [role='button']")].filter((node) => {
+    return node.textContent.replace(/\s+/g, " ").trim() === label;
   });
 
   if (matches.length === 0) {
     throw new Error(`Missing control: ${label}`);
   }
 
-  await matches[matches.length - 1].trigger("click");
+  matches[matches.length - 1].click();
   await flushPromises();
   await flushPromises();
 }
@@ -130,9 +129,9 @@ describe("Feature 13 — Area", () => {
       await vi.waitFor(() => {
         expect(router.currentRoute.value.path).toBe("/areas");
       });
-      expect(wrapper.text()).toContain("Create area");
+      expect(wrapper.text()).toContain("+ Create Area");
 
-      await clickLabel("Create area");
+      await clickLabel("+ Create Area");
       await setField("Name", "North Campus");
       await setField("Notice email", "north@example.com");
       await clickLabel("Save");
@@ -175,6 +174,9 @@ describe("Feature 13 — Area", () => {
       expect(row).toBeTruthy();
       await row.trigger("click");
       await flushPromises();
+      expect(document.querySelector("#edit-area-dialog")).toBeNull();
+      await row.find('[aria-label="Edit"]').trigger("click");
+      await flushPromises();
       await setField("Notice email", "updated@example.com");
       await clickLabel("Save");
 
@@ -191,7 +193,7 @@ describe("Feature 13 — Area", () => {
 
       await mountApp("/areas");
       const row = wrapper.findAll("tbody tr").find((item) => item.text().includes("North Campus"));
-      await row.trigger("click");
+      await row.find('[aria-label="Edit"]').trigger("click");
       await flushPromises();
       await setField("Notice email", "updated@example.com");
       await clickLabel("Close");
@@ -208,10 +210,10 @@ describe("Feature 13 — Area", () => {
 
       await mountApp("/areas");
       const row = wrapper.findAll("tbody tr").find((item) => item.text().includes("North Campus"));
-      await row.trigger("click");
+      await row.find('[aria-label="Edit"]').trigger("click");
       await flushPromises();
       await setField("Notice email", "updated@example.com");
-      await wrapper.get("dialog[aria-labelledby='edit-area-title']").trigger("click");
+      document.querySelector(".v-overlay__scrim").dispatchEvent(new MouseEvent("click", { bubbles: true }));
       await flushPromises();
 
       expect(areaApi.updateArea).not.toHaveBeenCalled();
