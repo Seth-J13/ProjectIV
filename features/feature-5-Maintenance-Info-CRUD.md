@@ -126,7 +126,7 @@
 - **FR-006**: System **MUST** return user to `Vehicle.vue` when clicking the `Back` button
 - **FR-007**: System **MUST** have a view, add, and edit `Maintenance Note` modal
 - **FR-008**: System **MUST** confirm user wants to `delete` a maintenance note with a `Completion` modal
-- **FR-009**: System **MUST NOT** allow non `admin` or non `maintenance` users view the `Maintenance.vue`
+- **FR-009**: System **MUST NOT** allow non `admin` or non `maintenance` users view the `Maintenance.vue`. System **MUST NOT** show a **Maintenance** item in the MenuBar for any role. `admin` and `maintenance` open `Maintenance.vue` from the **Vehicles** page Maintenance (wrench) action with that vehicle's VIN in the path
 - **FR-010**: System **MUST** display the basic vehicle information `year`, `make`, `model`, `fuel type`, `recommended tire psi`, `oil viscosity`, `fuel capacity`, `tire type`, and `last updated mileage`(for the selected vehicle)
 - **FR-011**: System **MUST** use `Confirm Create New Maintenance Info` component
 - **FR-012**: System **MUST** use `Confirm Create New Fuel Type` component
@@ -277,9 +277,10 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 ### [View: Maintenance] - route name `maintenance`
 
-- Path: `/maintenance-info`
+- Path: `/maintenance-info/:vin?`
 - Heading: **Maintenance Management**
-- Visible in the nav only when the stored user `role` is `admin` or `maintenance`
+- Not listed in the MenuBar for any role
+- Opened by `admin` or `maintenance` from `Vehicle.vue` via the Maintenance (wrench) icon; the selected VIN is in the path. Other roles are redirected away from this route
 
 **Main Page**
 
@@ -308,20 +309,20 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 **Modals**
 
 - **`View` / `Add` / `Edit` maintenance notes**
-  - `View`: Shows non-editable `subject`, `description`, and `close` button for the maintenance note
-  - `Add`: Shows blank editable `subject`, `description`, `add` button, and `cancel` button
+  - `View`: Shows non-editable `subject`, `description`, and `Close` button for the maintenance note
+  - `Add`: Shows blank editable `subject`, `description`, `Add` button, and `Cancel` button
   - `Description`: Just below the description text box is a available character ammount
-  - `Edit`: Shows filled out editable fields with the current note's `subject`, `description`, `update` button, and `cancel` button
+  - `Edit`: Shows filled out editable fields with the current note's `subject`, `description`, `Update` button, and `Cancel` button
 - **Update Mileage**
   - Non-editable field showing the current mileage
   - Editable field only allowing integers
-  - `cancel` button
-  - `update` button
+  - `Cancel` button
+  - `Confirm` button
 - **Complete Note**
   - Header: `Complete`
   - Text: `Confirm Completion?`
-  - `cancel` button
-  - `confirm` button
+  - `Cancel` button
+  - `Confirm` button
 - **`Edit` Maintenance Info**
   - `Year`: Drop down with values from 1900 to present year
   - `Make`: Combobox (Values should show all distinct `makes` in system or add a new make)
@@ -331,8 +332,8 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
   - `Recommended Tire PSI`: Stepper input
   - `Oil Viscosity`: Text field
   - `Tire Type`: Text field
-  - `cancel` button
-  - `update` button
+  - `Cancel` button
+  - `Update` button
 - **`View` Fuel Management**
   - Header: `Fuel Management`
   - Table:
@@ -343,8 +344,11 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
   - `Add New Fuel` button
 - **`Add` / `Edit` Fuel Management**
   - Fuel Text Field
-  - `cancel` button
-  - `add` / `update` button
+  - `Cancel` button
+  - `Add` / `Update` button
+- **Confirm Create New Maintenance Info / Fuel Type**
+  - `Cancel` button
+  - `Confirm` button
 
 - **`</v-alert>`s**
   - **Should not** permenantly stay on page
@@ -396,6 +400,13 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - **When** they look at the top of the page
 - **Then** they will see the main action buttons (`back`, `view service logs`, `edit maintenance info`, `update mileage`, `manage fuels`)
 - **And** no API request is sent
+
+#### Scenario: MenuBar has no Maintenance link for any role
+
+- **Given** I am signed in as `admin` or `maintenance`
+- **When** I view the MenuBar
+- **Then** I see **Vehicles** and I do not see a **Maintenance** MenuBar item
+- **And** signed-in `user` and `driver` roles also do not see a **Maintenance** MenuBar item
 
 #### Scenario: User has just viewed the action buttons
 
@@ -947,6 +958,7 @@ Each scenario above must map to at least one automated test.
 | Story   | Scenario                                                                                                     | Test file                            | Test name                                                                                                        |
 | ------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | US-5.1  | User has just loaded the `Maintenance.vue`                                                                   | `frontend/tests/Maintenance.test.js` | `it("User has just loaded the `Maintenance.vue`")`                                                               |
+| US-5.1  | MenuBar has no Maintenance link for any role                                                                 | `frontend/tests/Maintenance.test.js` | `it("MenuBar has no Maintenance link for any role")`                                                             |
 | US-5.1  | User has just viewed the action buttons                                                                      | `frontend/tests/Maintenance.test.js` | `it("User has just viewed the action buttons")`                                                                  |
 | US-5.1  | User has just viewed the maintenance info for the vehicle                                                    | `frontend/tests/Maintenance.test.js` | `it("User has just viewed the maintenance info for the vehicle")`                                                |
 | US-5.2  | User clicks the `Add Note` button                                                                            | `frontend/tests/Maintenance.test.js` | `it("User clicks the `Add Note` button")`                                                                        |
@@ -1021,7 +1033,7 @@ Copy when asking Cursor to implement this feature (`@` this file):
 ```text
 Implement Feature 5 from @features/feature-5-Maintenance-Info-CRUD.md on branch `feature/5-Maintenance-Info-CRUD`.
 
-Follow layer order in @features/framework.md (models → routes → backend tests → frontend → frontend tests).
+Follow layer order in @features/framework.md (models -> routes -> backend tests -> frontend -> frontend tests).
 Map every Gherkin scenario in the Test Coverage Map; run `npm test` before finishing.
 If API routes, payloads, schema, or product rules changed per this spec, update @features/reference/api.md, @features/reference/data-model.md, and/or @features/reference/behavior.md in the same PR to match shipped code.
 Complete Definition of Done and the merge checklist in @features/framework.md.

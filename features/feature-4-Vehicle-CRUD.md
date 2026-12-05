@@ -5,8 +5,8 @@
 **Status:** Draft
 **Created:** 2026-10-24
 **Input:** This feature is a vehicle management to view, add, update, and delete vehicles
-**Depends on:** [Feature 1 -- User Auth & Session Management](feature-1-User-Auth-&-Session-Management.md), [Feature 2 -- Google Auth](feature-2-Google-Auth),
-**Required for future use:** [Feature 5 -- Maintenance Info CRUD](feature-5-Maintenance-Info-CRUD), [Feature 8 -- Requests CRUD](feature-8-Requests-CRUD), [Feature 11 -- Images](feature-11-Images)
+**Depends on:** [Feature 1 -- User Auth & Session Management](feature-1-User-Auth-&-Session-Management.md), [Feature 2 -- Google Auth](feature-2-Google-Auth.md), [Feature 3 -- Area CRUD](feature-2-Area-CRUD.md)
+**Required for future use:** [Feature 5 -- Maintenance Info CRUD](feature-5-Maintenance-Info-CRUD.md), [Feature 8 -- Requests CRUD](feature-8-Requests-CRUD.md), [Feature 11 -- Images](feature-11-images-crud.md)
 
 ---
 
@@ -86,10 +86,10 @@
 
 **As a** authenticated user with a `maintenance` or `admin` role
 **I want to** hover over vehicle
-**So that** I can view the vehicle's image if one exists
+**So that** I can view the vehicle's images if they exists
 
 **Priority:** P3
-**Independent test:** I hover over a vehicle and the image is displayed
+**Independent test:** I hover over a vehicle and the first image containing the vehicle's VIN is displayed
 **Acceptance scenarios:** see ### US-4.8 under Acceptance Criteria
 
 ### US-4.9: Confirm create new `maintenance-info` as a `maintenance` or `admin`
@@ -126,10 +126,14 @@
 - **FR-006**: System **MUST** make a `GET` request when first loading the page or re-retrieving vehicles after making a `update` or `delete`
 - **FR-007**: System **MUST NOT** allow any roles other than `admin` and `maintenance` to access this page
 - **FR-008**: System **Must** send user to the Maintenance page with the selected vehicle's details pulled up
-- **FR-009**: System **MUST** display the `Make`, `Model`, `Year`, `Purchase Date`, `License`, `Color`, and `Department` for each vehicle
-- **FR-010**: System **MUST** display a vehicle image if one is available from the `Images` table
+- **FR-009**: System **MUST** display the `Make`, `Model`, `Year`, `Purchase Date`, `License`, `Color`, and `Area` for each vehicle
+- **FR-010**: System **MUST** display a vehicle's images if at least one is available from the `VehicleImages` table
 - **FR-011**: System **MUST** use `Confirm Create New Maintenance Info` component
 - **FR-012**: System **MUST** use `Confirm Create New Fuel Type` component
+- **FR-013**: System **MUST** support `vehicle_kind` of `car` (default) or `equipment`. The form toggle labels these `Car` and `Utility Vehicles`
+- **FR-014**: For both `car` and `equipment`, System **MUST** require `vin`, `make`, `model`, and `year`. For `car`, System **MUST** also require `tag_exp_month`. For `equipment`, `license_plate_num` and `tag_exp_month` **MAY** be empty. `license_plate_num` **MAY** be empty for `car`
+- **FR-015**: Create and update **MUST** reject a missing `make` or `model` for both kinds. Maintenance-info lookup **MUST** use the entered make, model, and year. A stored `equipment` row that already has a blank make or model **MUST** still list make as `Equipment` and model as the VIN
+- **FR-016**: Invalid Add/Edit input **MUST** show the form alert `An error occured processing your form.` and **MUST** show field-level messages naming what to fix
 
 ---
 
@@ -146,18 +150,18 @@
   - `feature-8-Requests-CRUD`: Assume that requests will be added later, for data model see `features/references/data-model.md`
   - `Requests.vue`
   - `feature-11-Images`: Assume that images will be added later, for data model see `features/references/data-model.md`
-  - `Images.vue`
 
 ## Edge Cases
 
 - **Empty required field**
-  - `Text Fields`: `</v-alert>` to notify user that a empty field is required to be filled
-  - `Radio Buttons`: `</v-alert>` to notify user that a selection needs to be made
-  - `Date Picker`: `</v-alert>` to notify user that a correct date must be picked
-  - `Combo Box`: `</v-alert>` to notify user that a selection needs to be made
+  - Top `</v-alert>` with `An error occured processing your form.` plus inline field messages (e.g. `Make is required.`, `VIN must be exactly 17 digits.`)
+  - Both kinds require VIN, make, model, and year. `car` also requires tag expiration. `equipment` may omit license and tag expiration
 
 - **Duplicate Inputs**
-  - Throw `400` restapi error and send a `</v-alert>` to notify user that the input is invalid or already exists
+  - Throw `400`/`409` restapi error and show the server `message` on the form or page alert
+
+- **Stored equipment without make or model**
+  - Existing rows may still have a blank make or model. The list shows make `Equipment` and model equal to the VIN. New creates and updates must include make and model
 
 ## Success Criteria
 
@@ -190,20 +194,20 @@ Feature 1 and 2 establishes identity
 
 ### `Vehicles` Table
 
-| Field                 | Type           | Rules                                 |
-| --------------------- | -------------- | ------------------------------------- |
-| `vin`                 | INTEGER PK     | Primary Key, Must be 17 numbers (0-9) |
-| `make`                | VARCHAR(30)    | Required                              |
-| `model`               | VARCHAR(65)    | Required                              |
-| `year`                | INTEGER        | Required                              |
-| `purchased_date`      | DATE           | Required; Cannot be in the future     |
-| `color`               | VARCHAR(20)    | NULLABLE;                             |
-| `license_plate_num`   | VARCHAR(8)     | NULLABLE; Unique                      |
-| `tag_exp_month`       | DATE           | Required                              |
-| `area_id`             | VARCHAR(30) FK | Foreign Key, NOT NULLABLE             |
-| `most_recent_dest_id` | INTEGER        | NULLABLE;                             |
-| `available`           | BIT            | Required                              |
-| `mileage`             | INTEGER        | NULLABLE, Non-negative                |
+| Field                 | Type        | Rules                                 |
+| --------------------- | ----------- | ------------------------------------- |
+| `vin`                 | INTEGER PK  | Primary Key, Must be 17 numbers (0-9) |
+| `make`                | VARCHAR(30) | Required                              |
+| `model`               | VARCHAR(65) | Required                              |
+| `year`                | INTEGER     | Required                              |
+| `purchased_date`      | DATE        | Required; Cannot be in the future     |
+| `color`               | VARCHAR(20) | NULLABLE;                             |
+| `license_plate_num`   | VARCHAR(8)  | NULLABLE; Unique                      |
+| `tag_exp_month`       | DATE        | Required                              |
+| `area_id`             | INTEGER FK  | Foreign Key, NOT NULLABLE             |
+| `most_recent_dest_id` | INTEGER     | NULLABLE;                             |
+| `available`           | BIT         | Required                              |
+| `mileage`             | INTEGER     | NULLABLE, Non-negative                |
 
 ---
 
@@ -290,7 +294,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 **Table**
 
-- Headers: `License`, `Make`, `Model`, `Year`, `Purchase Date`, `Color`, `Department`, `Actions`
+- Headers: `License`, `Make`, `Model`, `Year`, `Purchase Date`, `Color`, `Area`, `Actions`
 - Actions: `Maintenance Icon Button` - Wrench, `Edit Icon Button` - Pencil, `Delete Icon Button` - Trashcan
 
 **Add / Edit Modal**
@@ -308,6 +312,9 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
     - `Fuel Type` - Combo box
     - `Fuel Capacity` - Stepper
     - `Recommended Tire PSI` - Stepper
+  - Vehicle type toggle: `Car` (`car`) and `Utility Vehicles` (`equipment`)
+  - Both kinds require VIN, make, model, and year. Tag expiration is required for `car` and may be blank for `equipment`. License may be blank for both
+  - When a maintenance profile already exists for the entered make, model, and year, the services alert says `A maintenance profile already exists for this make/model/year.`
 
 **Image**
 
@@ -320,16 +327,16 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - Header: `Confirm Add New Maintenance Info?`
 - Display: `Do you want to create a new maintenance info of {make}, {model}, and {year}?`
 - Buttons
-  - `cancel` button
-  - `confirm` button
+  - `Cancel` button
+  - `Confirm` button
 
-**Confirm Add New Maintenance Info Modal Component**
+**Confirm Add New Fuel Type Modal Component**
 
-- Header: `Confirm Add New Maintenance Info?`
+- Header: `Confirm Add New Fuel Type?`
 - Display: `Do you want to create a new fuel type of {fuel_type}?`
 - Buttons
-  - `cancel` button
-  - `confirm` button
+  - `Cancel` button
+  - `Confirm` button
 
 ---
 
@@ -392,7 +399,28 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - **And** I have incorrectly inputted values into the form
 - **When** I click the `Add Vehicle` button
 - **Then** a `</v-alert>` pops up saying `An error occured processing your form.`
+- **And** the form shows a field-level message naming what to fix
 - **And** a no API request is sent
+
+#### Scenario: Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag
+
+- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **And** I chose `Utility Vehicles` (`vehicle_kind` `equipment`)
+- **And** I filled VIN, make, model, year, area, purchase date, and service defaults when needed
+- **And** I left license and tag expiration empty
+- **When** I complete create (including maintenance-info confirm when required)
+- **Then** the vehicle is created with `vehicle_kind` `equipment`
+- **And** maintenance-info uses the entered make, model, and year
+
+#### Scenario: Admin submits a utility vehicle without a make
+
+- **Given** I have clicked the `Add` button and I am viewing the `Add Vehicle` modal
+- **And** I chose `Utility Vehicles` (`vehicle_kind` `equipment`)
+- **And** I left make empty
+- **When** I click the `Add Vehicle` button
+- **Then** the form shows `Make is required.`
+- **And** no API request is sent
+- **And** a create request that omits make returns `400` with `make is required`
 
 #### Scenario: User inputs valid information into the `Add Vehicle` modal but a record already exists
 
@@ -567,7 +595,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - **Then** a `GET` API request is sent to the server
 - **And** returns a `200` with a payload containing `{"message": "Successfully retreived all vehicles"}`
 - **And** list of all vehicles in the database are shown
-- **And** each list item contains `License`, `Make`, `Model`, `Year`, `Purchase Date`, `Color`, `Department` information
+- **And** each list item contains `License`, `Make`, `Model`, `Year`, `Purchase Date`, `Color`, `Area` information
 - **And** on the far right of the list item three icon buttons appear `maintenance info`, `edit`, and `delete`
 
 #### Scenario: User adds a new vehicle
@@ -578,7 +606,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - **And** returns a `200` with a payload containing `{"message": "Successfully retreived all vehicles"}`
 - **And** the frontend re-retreives all vehicles in the database
 - **And** lists out all retreived vehicles in a list
-- **And** each list item contains `License`, `Make`, `Model`, `Year`, `Purchase Date`, `Color`, `Department` information
+- **And** each list item contains `License`, `Make`, `Model`, `Year`, `Purchase Date`, `Color`, `Area` information
 - **And** on the far right of the list item three icon buttons appear `maintenance info`, `edit`, and `delete`
 
 #### Scenario: User edits a vehicle in the list
@@ -589,7 +617,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 - **And** returns a `200` with a payload containing `{"message": "Successfully retreived all vehicles"}`
 - **And** the frontend re-retreives all vehicles in the database
 - **And** lists out all retreived vehicles in a list
-- **And** each list item contains `License`, `Make`, `Model`, `Year`, `Purchase Date`, `Color`, `Department` information
+- **And** each list item contains `License`, `Make`, `Model`, `Year`, `Purchase Date`, `Color`, `Area` information
 - **And** on the far right of the list item three icon buttons appear `maintenance info`, `edit`, and `delete`
 
 #### Scenario: Vehicle does not have a color value
@@ -703,7 +731,7 @@ All routes mount under `/vehicle-t3`, Auth is `Authorization: Bearer <token>` fr
 
 - **Given** I am on the Vehicles.vue as a `maintenance` or `admin`
 - **When** I hover over a vehicle in the table
-- **Then** I view a image of the vehicle if one is available in the `Images` table
+- **Then** I see a popup of the first image holding this vehicle's vin if one is available in the `VehicleImages` table
 - **And** the selected vehicle's VIN is sent in the `path` for the `Maintenance.vue` to use
 
 ### US-4.9 — Confirm create new `maintenance-info` as a `maintenance` or `admin`
@@ -798,6 +826,8 @@ Each scenario above must map to at least one automated test.
 | US-4.1  | User inputs a `fuel type` into the combobox that doesn't exist                                                                    | `backend/tests/vehicles.test.js` | `it("User inputs a `fuel type` into the combobox that doesn't exist")`                                                                    |
 | US-4.1  | User inputs valid information into the `Add Vehicle` modal                                                                        | `backend/tests/vehicles.test.js` | `it("User inputs valid information into the `Add Vehicle` modal")`                                                                        |
 | US-4.1  | User inputs invalid information into `Add Vehicle` modal                                                                          | `frontend/tests/Vehicle.test.js` | `it("User inputs invalid information into `Add Vehicle` modal")`                                                                          |
+| US-4.1  | Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag                                        | `frontend/tests/Vehicle.test.js` | `it("Admin creates a utility vehicle with VIN, make, model, and year and blank license and tag")`                                          |
+| US-4.1  | Admin submits a utility vehicle without a make                                                                                    | `backend/tests/vehicles.test.js` | `it("Admin submits a utility vehicle without a make")`                                                                                    |
 | US-4.1  | User inputs valid information into the `Add Vehicle` modal but a record already exists                                            | `backend/tests/vehicles.test.js` | `it("User inputs valid information into the `Add Vehicle` modal but a record already exists")`                                            |
 | US-4.2  | User clicks the add button                                                                                                        | `frontend/tests/Vehicle.test.js` | `it("User clicks the add button")`                                                                                                        |
 | US-4.2  | User inputs a `make`, `model`, and `year` into the comboboxes that doesn't exist                                                  | `frontend/tests/Vehicle.test.js` | `it("User inputs a `make`, `model`, and `year` into the comboboxes that doesn't exist")`                                                  |
@@ -845,7 +875,7 @@ Copy when asking Cursor to implement this feature (`@` this file):
 ```text
 Implement Feature 4 from @features/feature-4-Vehicle-CRUD.md on branch `feature/4-Vehicle-CRUD`.
 
-Follow layer order in @features/framework.md (models → routes → backend tests → frontend → frontend tests).
+Follow layer order in @features/framework.md (models -> routes -> backend tests -> frontend -> frontend tests).
 Map every Gherkin scenario in the Test Coverage Map; run `npm test` before finishing.
 If API routes, payloads, schema, or product rules changed per this spec, update @features/reference/api.md, @features/reference/data-model.md, and/or @features/reference/behavior.md in the same PR to match shipped code.
 Complete Definition of Done and the merge checklist in @features/framework.md.

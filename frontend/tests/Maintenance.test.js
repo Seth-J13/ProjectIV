@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { nextTick } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import Maintenance from "../src/views/Maintenance.vue";
+import MenuBar from "../src/components/MenuBar.vue";
 import { mountWithPlugins, vuetify } from "./testUtils.js";
 import Utils from "../src/config/utils.js";
 
@@ -22,8 +23,21 @@ const createFuel = vi.fn();
 const updateFuel = vi.fn();
 const deleteFuel = vi.fn();
 const updateVehicleMileage = vi.fn();
+const updateVehicle = vi.fn();
 const createVehicleServiceLog = vi.fn();
 const getVehicle = vi.fn();
+
+vi.mock("../src/services/vehicleLogServices.js", () => ({
+  default: {
+    listLogs: vi.fn().mockResolvedValue({ data: [] }),
+    listOwnerChoices: vi.fn().mockResolvedValue({ data: [] }),
+    createLog: vi.fn(),
+    updateLog: vi.fn(),
+    removeLog: vi.fn(),
+    addOwner: vi.fn(),
+    removeOwner: vi.fn(),
+  },
+}));
 
 vi.mock("../src/services/maintenanceServices.js", () => ({
   default: {
@@ -40,6 +54,7 @@ vi.mock("../src/services/maintenanceServices.js", () => ({
     updateFuel: (...a) => updateFuel(...a),
     deleteFuel: (...a) => deleteFuel(...a),
     updateVehicleMileage: (...a) => updateVehicleMileage(...a),
+    updateVehicle: (...a) => updateVehicle(...a),
     createVehicleServiceLog: (...a) => createVehicleServiceLog(...a),
     getVehicle: (...a) => getVehicle(...a),
   },
@@ -211,6 +226,41 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       expect(apiCallCount()).toBe(before);
     });
 
+    it("MenuBar has no Maintenance link for any role", async () => {
+      const Shell = {
+        components: { MenuBar },
+        template: "<v-app><MenuBar /></v-app>",
+      };
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+          { path: "/landing", name: "landing", component: { template: "<div>Landing</div>" } },
+          { path: "/vehicles", name: "vehicleManagement", component: { template: "<div>Vehicles</div>" } },
+          { path: "/requests", name: "requests", component: { template: "<div>Requests</div>" } },
+          { path: "/", name: "login", component: { template: "<div>Login</div>" } },
+        ],
+      });
+      await router.push("/landing");
+      await router.isReady();
+
+      for (const role of ["admin", "maintenance", "user", "driver"]) {
+        setUser(role);
+        const { wrapper } = await mountWithPlugins(Shell, {
+          router,
+          attachTo: document.body,
+          global: { plugins: [vuetify, router] },
+        });
+        await flush();
+
+        const labels = wrapper.findAll("button").map((btn) => btn.text().trim());
+        expect(labels).not.toContain("Maintenance");
+        if (role === "admin" || role === "maintenance") {
+          expect(labels).toContain("Vehicles");
+        }
+        wrapper.unmount();
+      }
+    });
+
     it("User has just viewed the action buttons", async () => {
       const { wrapper } = await mountMaintenance();
       const before = apiCallCount();
@@ -226,7 +276,11 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       expect(wrapper.text()).toMatch(/5000|mileage/i);
       expect(apiCallCount()).toBe(before);
     });
+  });
+});
 
+describe("Feature 9 — Note CRUD", () => {
+  describe("US-9.1: See Notes on Requests", () => {
     it("User has just viewed the maintenance info for the vehicle", async () => {
       const { wrapper } = await mountMaintenance();
       const before = apiCallCount();
@@ -237,9 +291,22 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       expect(wrapper.text()).toMatch(/Add Note/i);
       expect(apiCallCount()).toBe(before);
     });
+
+    it("User selects a service note", async () => {
+      const { wrapper } = await mountMaintenance();
+      const before = apiCallCount();
+
+      const row = wrapper.find('[data-note-subject="Check tires"]');
+      expect(row.exists()).toBe(true);
+      await row.trigger("click");
+      await flush();
+
+      expect(wrapper.text()).toMatch(/View Maintenance Note/i);
+      expect(apiCallCount()).toBe(before);
+    });
   });
 
-  describe("US-5.2 —  User adds a maintenance note", () => {
+  describe("US-9.3: Create Notes", () => {
     it("User clicks the `Add Note` button", async () => {
       const { wrapper } = await mountMaintenance();
       const before = apiCallCount();
@@ -348,6 +415,43 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       expect(apiCallCount()).toBe(before);
     });
 
+    it("Add Note attaches to the active request", async () => {
+      const { wrapper } = await mountMaintenance();
+      wrapper.vm.requests = [
+        { request_id: 2, currentlyActive: false, startDate: "2020-01-01", endDate: "2020-01-02" },
+        { request_id: 9, currentlyActive: true, startDate: "2026-12-01", endDate: "2026-12-31" },
+      ];
+      createNote.mockResolvedValue({ data: {} });
+      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await flush();
+      wrapper.vm.noteForm = { subject: "Brake check", description: "Pads are worn" };
+      await flush();
+      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await flush();
+
+      expect(createNote).toHaveBeenCalledWith(expect.objectContaining({ request_id: 9 }));
+    });
+
+    it("Add Note attaches to the closest request when none are active", async () => {
+      const { wrapper } = await mountMaintenance();
+      const near = new Date();
+      near.setDate(near.getDate() + 3);
+      const nearDay = near.toISOString().slice(0, 10);
+      wrapper.vm.requests = [
+        { request_id: 2, currentlyActive: false, startDate: "2020-01-01", endDate: "2020-01-02" },
+        { request_id: 4, currentlyActive: false, startDate: nearDay, endDate: nearDay },
+      ];
+      createNote.mockResolvedValue({ data: {} });
+      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await flush();
+      wrapper.vm.noteForm = { subject: "Brake check", description: "Pads are worn" };
+      await flush();
+      await findButtonByText(wrapper, "Add Note").trigger("click");
+      await flush();
+
+      expect(createNote).toHaveBeenCalledWith(expect.objectContaining({ request_id: 4 }));
+    });
+
     it("User clicks the `Cancel` button", async () => {
       const { wrapper } = await mountMaintenance();
       await findButtonByText(wrapper, "Add Note").trigger("click");
@@ -368,7 +472,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
     });
   });
 
-  describe("US-5.3 — User edits a maintenance note", () => {
+  describe("US-9.4: Edit Notes", () => {
     it("User clicks the `Edit Note` icon button", async () => {
       const { wrapper } = await mountMaintenance();
       const before = apiCallCount();
@@ -527,7 +631,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
     });
   });
 
-  describe("US-5.4 — User deletes a maintenance note", () => {
+  describe("US-9.2: Remove Notes", () => {
     it("User clicks the `Delete Note` icon button", async () => {
       const { wrapper } = await mountMaintenance();
       const before = apiCallCount();
@@ -561,8 +665,10 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       expect(apiCallCount()).toBe(before);
     });
   });
+});
 
-  describe("US-5.5 — User updates the car's mileage", () => {
+describe("Feature 5 — Maintenance Info CRUD", () => {
+  describe("US-5.2 — User updates the car's mileage", () => {
     it("User clicks `update mileage` button", async () => {
       const { wrapper } = await mountMaintenance();
       const before = apiCallCount();
@@ -653,27 +759,13 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       await cancel.trigger("click");
       await flush();
 
-      expect(wrapper.text()).not.toMatch(/Update Mileage/i);
+      // Gherkin: modal closes and input clears. The page still has the Update Mileage action button.
+      expect(wrapper.find("#mileage-dialog").exists()).toBe(false);
+      expect(wrapper.vm?.newMileage ?? "").toBe("");
       expect(apiCallCount()).toBe(before);
     });
   });
-
-  describe("US-5.6 — User selects a service note", () => {
-    it("User selects a service note", async () => {
-      const { wrapper } = await mountMaintenance();
-      const before = apiCallCount();
-
-      const row = wrapper.findAll("*").find((n) => n.text().includes("Check tires"));
-      expect(row).toBeTruthy();
-      await row.trigger("click");
-      await flush();
-
-      expect(wrapper.text()).toMatch(/View Maintenance Note/i);
-      expect(apiCallCount()).toBe(before);
-    });
-  });
-
-  describe("US-5.7 — User clicks the `View Service Logs` button", () => {
+  describe("US-5.3 — User clicks the `View Service Logs` button", () => {
     it("User clicks the `view service logs` button", async () => {
       const { wrapper, router } = await mountMaintenance();
       const pushSpy = vi.spyOn(router, "push");
@@ -685,15 +777,14 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       await btn.trigger("click");
       await flush();
 
-      expect(pushSpy).toHaveBeenCalled();
-      expect(JSON.stringify(pushSpy.mock.calls[0][0])).toMatch(
-        /service.?log|vehicle_id|12345671234567123/i
-      );
+      expect(pushSpy).not.toHaveBeenCalled();
+      expect(wrapper.find("#service-logs-dialog").exists()).toBe(true);
+      expect(wrapper.text()).toContain("Vehicle Service Logs");
       expect(apiCallCount()).toBe(before);
     });
   });
 
-  describe("US-5.8 — User clicks the `Back` button", () => {
+  describe("US-5.4 — User clicks the `Back` button", () => {
     it("User clicks the `Back` button", async () => {
       const { wrapper, router } = await mountMaintenance();
       const pushSpy = vi.spyOn(router, "push");
@@ -709,7 +800,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
     });
   });
 
-  describe("US-5.9 — User clicks the `Edit Maintenance Info` button", () => {
+  describe("US-5.5 — User clicks the `Edit Maintenance Info` button", () => {
     async function openEditMaintenanceInfo(wrapper) {
       const btn =
         findButtonByText(wrapper, "Edit Maintenance Info") ||
@@ -979,7 +1070,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
     it("User clicks the `Update` button and only the `make`, `year`, and `model` are not in the database", async () => {
       const { wrapper } = await mountMaintenance();
       await openEditMaintenanceInfo(wrapper);
-      const before = apiCallCount();
+      const getsBefore = getMaintenanceInfo.mock.calls.length;
 
       if (wrapper.vm) {
         wrapper.vm.maintenanceForm = {
@@ -999,7 +1090,9 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
       await flush();
 
       expect(wrapper.text()).toMatch(/Confirm Create New Maintenance Info/i);
-      expect(apiCallCount()).toBe(before);
+      expect(createMaintenanceInfo).not.toHaveBeenCalled();
+      expect(updateVehicle).not.toHaveBeenCalled();
+      expect(getMaintenanceInfo.mock.calls.length).toBe(getsBefore + 1);
     });
 
     it("User clicks `Update` button and only the `fuel type` is not in the database", async () => {
@@ -1028,7 +1121,7 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
     it("User clicks `Update` button and both the `fuel type` and `make`, `year`, and `model` are not in the database", async () => {
       const { wrapper } = await mountMaintenance();
       await openEditMaintenanceInfo(wrapper);
-      const before = apiCallCount();
+      const getsBefore = getMaintenanceInfo.mock.calls.length;
 
       if (wrapper.vm) {
         wrapper.vm.maintenanceForm = {
@@ -1049,11 +1142,14 @@ describe("Feature 5 — Maintenance Info CRUD", () => {
 
       expect(wrapper.text()).toMatch(/Confirm Create New Maintenance Info/i);
       expect(wrapper.text()).toMatch(/Confirm Create New Fuel Type/i);
-      expect(apiCallCount()).toBe(before);
+      expect(createMaintenanceInfo).not.toHaveBeenCalled();
+      expect(createFuel).not.toHaveBeenCalled();
+      expect(updateVehicle).not.toHaveBeenCalled();
+      expect(getMaintenanceInfo.mock.calls.length).toBe(getsBefore + 1);
     });
   });
 
-  describe("US-5.10 — User clicks the `Manage Fuels` button", () => {
+  describe("US-5.6 — User clicks the `Manage Fuels` button", () => {
     async function openFuelManagement(wrapper) {
       const btn =
         findButtonByText(wrapper, "Manage Fuels") ||
