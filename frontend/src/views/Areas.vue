@@ -285,7 +285,7 @@ onBeforeUnmount(() => {
         <tr>
           <th>Name</th>
           <th>Notice email</th>
-          <th>Actions</th>
+          <th class="table-actions">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -298,31 +298,47 @@ onBeforeUnmount(() => {
         >
           <td>{{ area.name }}</td>
           <td>{{ area.noticeEmail }}</td>
-          <td>
-            <v-btn
-              icon="mdi-information-outline"
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Details"
-              @click="openDetails(area)"
-            />
-            <v-btn
-              icon="mdi-pencil"
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Edit"
-              @click="openArea(area)"
-            />
-            <v-btn
-              icon="mdi-delete"
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Delete"
-              @click="deleteArea(area)"
-            />
+          <td class="table-actions">
+            <v-tooltip text="Info" location="top">
+              <template #activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon="mdi-information-outline"
+                  size="small"
+                  variant="text"
+                  type="button"
+                  aria-label="Details"
+                  @click="openDetails(area)"
+                />
+              </template>
+            </v-tooltip>
+            <v-tooltip text="Edit" location="top">
+              <template #activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon="mdi-pencil"
+                  size="small"
+                  variant="text"
+                  type="button"
+                  aria-label="Edit"
+                  @click="openArea(area)"
+                />
+              </template>
+            </v-tooltip>
+            <v-tooltip text="Delete" location="top">
+              <template #activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon="mdi-delete"
+                  class="icon-delete"
+                  size="small"
+                  variant="text"
+                  type="button"
+                  aria-label="Delete"
+                  @click="deleteArea(area)"
+                />
+              </template>
+            </v-tooltip>
           </td>
         </tr>
       </tbody>
@@ -451,7 +467,7 @@ onBeforeUnmount(() => {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeEdit">Close</v-btn>
+          <v-btn color="secondary" variant="text" type="button" @click="closeEdit">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"

@@ -35,7 +35,7 @@ export default (sequelize, Sequelize) => {
       license_plate_num: {
         type: Sequelize.STRING(8),
         allowNull: true,
-        unique: true,
+        unique: "vehicles_license_plate_num_uk",
       },
       tag_exp_month: {
         type: Sequelize.DATEONLY,

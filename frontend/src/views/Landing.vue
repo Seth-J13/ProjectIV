@@ -94,19 +94,49 @@ function uniqueVehicles(rows) {
   return [...seen.values()];
 }
 
-const availableVehicles = computed(() =>
-  vehicles.value.filter((vehicle) => vehicle.available && !vehicle.inUse)
-);
+/** Dev-only rows so every landing table scroll can be checked locally. */
+const isDev = import.meta.env.MODE === "development";
 
-const yourReservedVehicles = computed(() =>
-  uniqueVehicles(inUseRequests.value.filter((row) => row.requesterId === user?.id))
-);
+function demoVehicles(prefix, count = 20) {
+  return Array.from({ length: count }, (_, index) => {
+    const n = index + 1;
+    return {
+      vehicleId: `${prefix}${String(n).padStart(3, "0")}`,
+      license: `${prefix}${String(n).padStart(3, "0")}`,
+      make: "Demo",
+      model: `Van ${n}`,
+      year: 2020 + (index % 6),
+      available: true,
+      inUse: false,
+      image: null,
+    };
+  });
+}
 
-const vehiclesInService = computed(() =>
-  uniqueVehicles(inUseRequests.value.filter((row) => row.requestType === "maintenance"))
-);
+const demoAvailableVehicles = demoVehicles("DUM");
+const demoYourReservedVehicles = demoVehicles("YRS");
+const demoInServiceVehicles = demoVehicles("SVC");
+const demoReservedVehicles = demoVehicles("RSV");
 
-const reservedVehicles = computed(() => uniqueVehicles(inUseRequests.value));
+const availableVehicles = computed(() => {
+  const rows = vehicles.value.filter((vehicle) => vehicle.available && !vehicle.inUse);
+  return isDev ? [...rows, ...demoAvailableVehicles] : rows;
+});
+
+const yourReservedVehicles = computed(() => {
+  const rows = uniqueVehicles(inUseRequests.value.filter((row) => row.requesterId === user?.id));
+  return isDev ? [...rows, ...demoYourReservedVehicles] : rows;
+});
+
+const vehiclesInService = computed(() => {
+  const rows = uniqueVehicles(inUseRequests.value.filter((row) => row.requestType === "maintenance"));
+  return isDev ? [...rows, ...demoInServiceVehicles] : rows;
+});
+
+const reservedVehicles = computed(() => {
+  const rows = uniqueVehicles(inUseRequests.value);
+  return isDev ? [...rows, ...demoReservedVehicles] : rows;
+});
 
 function fillVehicle(vehicle) {
   tripForm.vehicleId = String(vehicle.vehicleId);
@@ -263,59 +293,75 @@ onMounted(load);
           <v-card-item>
             <h2 class="text-h6 text-primary font-weight-bold">{{ section.title }}</h2>
           </v-card-item>
-          <v-table density="comfortable">
-            <thead>
-              <tr>
-                <th>License</th>
-                <th>Make</th>
-                <th>Model</th>
-                <th>Year</th>
-                <th>Image</th>
-                <th v-if="section.onInfo">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="vehicle in section.rows"
-                :key="vehicle.vehicleId"
-                :class="{ 'cursor-pointer': section.onRow }"
-                :tabindex="section.onRow ? 0 : undefined"
-                @click="section.onRow?.(vehicle)"
-                @keydown.enter="section.onRow?.(vehicle)"
-              >
-                <td>{{ vehicle.license }}</td>
-                <td>{{ vehicle.make }}</td>
-                <td>{{ vehicle.model }}</td>
-                <td>{{ vehicle.year }}</td>
-                <td>
-                  <v-img
-                    v-if="vehicle.image"
-                    :src="vehicle.image"
-                    :alt="`${vehicle.make} ${vehicle.model}`"
-                    width="64"
-                    height="40"
-                    cover
-                  />
-                  <v-icon v-else icon="mdi-car" color="outline" aria-label="No image" />
-                </td>
-                <td v-if="section.onInfo">
-                  <v-btn
-                    icon="mdi-information-outline"
-                    size="small"
-                    variant="text"
-                    color="primary"
-                    aria-label="Info"
-                    @click.stop="section.onInfo(vehicle)"
-                  />
-                </td>
-              </tr>
-              <tr v-if="!section.rows.length">
-                <td :colspan="section.onInfo ? 6 : 5" class="text-medium-emphasis">
-                  {{ section.empty }}
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
+          <div class="landing-table-scroll">
+            <v-table density="comfortable">
+              <thead>
+                <tr>
+                  <th>License</th>
+                  <th>Make</th>
+                  <th>Model</th>
+                  <th>Year</th>
+                  <th class="table-image">Image</th>
+                  <th v-if="section.onInfo" class="table-actions">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="vehicle in section.rows"
+                  :key="vehicle.vehicleId"
+                  :class="{ 'cursor-pointer': section.onRow }"
+                  :tabindex="section.onRow ? 0 : undefined"
+                  @click="section.onRow?.(vehicle)"
+                  @keydown.enter="section.onRow?.(vehicle)"
+                >
+                  <td>{{ vehicle.license }}</td>
+                  <td>{{ vehicle.make }}</td>
+                  <td>{{ vehicle.model }}</td>
+                  <td>{{ vehicle.year }}</td>
+                  <td class="table-image">
+                    <v-img
+                      v-if="vehicle.image"
+                      :src="vehicle.image"
+                      :alt="`${vehicle.make} ${vehicle.model}`"
+                      width="64"
+                      height="40"
+                      cover
+                      class="mx-auto"
+                    />
+                    <v-tooltip v-else text="No image" location="top">
+                      <template #activator="{ props }">
+                        <v-icon
+                          v-bind="props"
+                          icon="mdi-car"
+                          color="outline"
+                          aria-label="No image"
+                        />
+                      </template>
+                    </v-tooltip>
+                  </td>
+                  <td v-if="section.onInfo" class="table-actions">
+                    <v-tooltip text="Info" location="top">
+                      <template #activator="{ props }">
+                        <v-btn
+                          v-bind="props"
+                          icon="mdi-information-outline"
+                          size="small"
+                          variant="text"
+                          aria-label="Info"
+                          @click.stop="section.onInfo(vehicle)"
+                        />
+                      </template>
+                    </v-tooltip>
+                  </td>
+                </tr>
+                <tr v-if="!section.rows.length">
+                  <td :colspan="section.onInfo ? 6 : 5" class="text-medium-emphasis">
+                    {{ section.empty }}
+                  </td>
+                </tr>
+              </tbody>
+            </v-table>
+          </div>
         </v-card>
       </v-col>
     </v-row>
@@ -356,7 +402,9 @@ onMounted(load);
             draft
             :maintenance-request="true"
           />
-          <v-btn class="oc-cta mt-2" color="primary" variant="elevated" type="submit">Submit</v-btn>
+          <div class="d-flex justify-end mt-2">
+            <v-btn class="oc-cta" color="primary" variant="elevated" type="submit">Submit</v-btn>
+          </div>
         </v-form>
         <v-form v-else @submit.prevent="submit('trip')">
           <TripRequestForm
@@ -373,9 +421,27 @@ onMounted(load);
             title=""
             draft
           />
-          <v-btn class="oc-cta mt-2" color="primary" variant="elevated" type="submit">Submit</v-btn>
+          <div class="d-flex justify-end mt-2">
+            <v-btn class="oc-cta" color="primary" variant="elevated" type="submit">Submit</v-btn>
+          </div>
         </v-form>
       </v-card-text>
     </v-card>
   </v-container>
 </template>
+
+<style scoped>
+/* Scroll on Vuetify's wrapper so sticky thead works inside Landing tables only. */
+.landing-table-scroll :deep(.v-table__wrapper) {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.landing-table-scroll :deep(thead th) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+</style>

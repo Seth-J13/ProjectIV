@@ -150,7 +150,7 @@ onMounted(() => {
             <th>Last name</th>
             <th>Email</th>
             <th>Role</th>
-            <th>Actions</th>
+            <th class="table-actions">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -162,16 +162,20 @@ onMounted(() => {
             <td>{{ account.lastName }}</td>
             <td>{{ account.email }}</td>
             <td>{{ account.role }}</td>
-            <td>
-              <v-btn
-                icon="mdi-pencil"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                aria-label="Edit user"
-                @click="openEdit(account)"
-              />
+            <td class="table-actions">
+              <v-tooltip text="Edit" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-pencil"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Edit user"
+                    @click="openEdit(account)"
+                  />
+                </template>
+              </v-tooltip>
             </td>
           </tr>
         </tbody>
