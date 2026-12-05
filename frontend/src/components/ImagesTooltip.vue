@@ -238,7 +238,21 @@ onBeforeUnmount(() => {
     <div v-if="modal" class="image-overlay" role="dialog" @click.self="closeModal">
       <div class="v-overlay__scrim" @click="closeModal"></div>
       <v-card class="tooltip-modal" rounded="lg" @click.stop>
-        <v-btn class="dialog-x" color="secondary" variant="text" type="button" aria-label="X" @click="closeModal">X</v-btn>
+        <v-tooltip text="Close" location="top">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              class="dialog-x"
+              color="secondary"
+              variant="text"
+              type="button"
+              aria-label="X"
+              @click="closeModal"
+            >
+              X
+            </v-btn>
+          </template>
+        </v-tooltip>
         <img v-if="logo" class="expanded-logo" :src="source({ image: logo })" alt="Logo" />
         <ImagesDetails v-else :type="type" :parent-id="parentId" host="box" :images="images" />
       </v-card>

@@ -10,7 +10,7 @@ export default (sequelize, Sequelize) => {
       name: {
         type: Sequelize.STRING(30),
         allowNull: false,
-        unique: true,
+        unique: "areas_name_uk",
       },
       logo: {
         type: Sequelize.BLOB("medium"),

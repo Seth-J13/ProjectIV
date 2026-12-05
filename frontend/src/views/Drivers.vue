@@ -320,7 +320,7 @@ onMounted(() => {
             <th>License Status</th>
             <th>License Expiration</th>
             <th>Availability</th>
-            <th>Actions</th>
+            <th class="table-actions">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -333,25 +333,34 @@ onMounted(() => {
             <td>{{ titleCase(driver.license_status) }}</td>
             <td>{{ driver.license_exp_date }}</td>
             <td>{{ titleCase(driver.availability) }}</td>
-            <td>
-              <v-btn
-                icon="mdi-pencil"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                aria-label="Edit driver"
-                @click="openEdit(driver)"
-              />
-              <v-btn
-                icon="mdi-delete"
-                size="small"
-                variant="text"
-                color="primary"
-                type="button"
-                aria-label="Delete driver"
-                @click="openDelete(driver)"
-              />
+            <td class="table-actions">
+              <v-tooltip text="Edit" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-pencil"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Edit driver"
+                    @click="openEdit(driver)"
+                  />
+                </template>
+              </v-tooltip>
+              <v-tooltip text="Delete" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-delete"
+                    class="icon-delete"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Delete driver"
+                    @click="openDelete(driver)"
+                  />
+                </template>
+              </v-tooltip>
             </td>
           </tr>
         </tbody>

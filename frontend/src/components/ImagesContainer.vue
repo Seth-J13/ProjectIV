@@ -417,7 +417,7 @@ onUnmounted(() => {
     @drop="onDrop"
   >
     <div v-if="canAdd" class="images-drop-zone">
-      <h2 v-if="heading" class="text-center">{{ heading }}</h2>
+      <p v-if="heading" class="text-subtitle-2 text-center font-weight-bold">{{ heading }}</p>
       <p class="text-center">Drop or Upload Image Here</p>
       <v-progress-linear v-if="loading || uploading" indeterminate color="primary" />
       <v-alert v-if="errorMessage" type="error" class="mb-3">{{ errorMessage }}</v-alert>
@@ -427,7 +427,7 @@ onUnmounted(() => {
       </div>
       <input ref="fileInput" type="file" multiple accept="image/*" hidden @change="acceptFiles($event.target.files)" />
     </div>
-    <h2 v-else-if="heading" class="text-center">{{ heading }}</h2>
+    <p v-else-if="heading" class="text-subtitle-2 text-center font-weight-bold">{{ heading }}</p>
     <ImagesDetails
       :type="type"
       :parent-id="parentId"
@@ -453,7 +453,21 @@ onUnmounted(() => {
         :class="{ 'cloud-dialog-card--idle': !driveFiles }"
         rounded="lg"
       >
-        <v-btn class="dialog-x" color="secondary" variant="text" type="button" aria-label="X" @click.stop="cloudOpen = false">X</v-btn>
+        <v-tooltip text="Close" location="top">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              class="dialog-x"
+              color="secondary"
+              variant="text"
+              type="button"
+              aria-label="X"
+              @click.stop="cloudOpen = false"
+            >
+              X
+            </v-btn>
+          </template>
+        </v-tooltip>
         <div class="cloud-actions">
           <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click.stop="browseGoogleDrive">Google Drive</v-btn>
         </div>

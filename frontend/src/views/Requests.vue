@@ -293,7 +293,7 @@ onMounted(load);
 </script>
 
 <template>
-  <v-container>
+  <v-container class="py-10">
     <v-row align="center" class="mb-4">
       <v-col>
         <h1 class="text-h4">Requests</h1>
