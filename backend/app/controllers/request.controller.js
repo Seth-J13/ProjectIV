@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import db from "../models/index.js";
 import logger from "../config/logger.js";
 import { getAccessibleRequestOrNull } from "../authorization/authorization.js";
@@ -32,6 +33,102 @@ function stamp(date, time) {
   return new Date(`${date}T${time || "00:00"}`);
 }
 
+function dayKey(value) {
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(text(value));
+  return match ? match[1] : "";
+}
+
+function clockMinutes(value) {
+  const match = /^(\d{1,2}):(\d{2})/.exec(text(value));
+
+  if (!match) {
+    return null;
+  }
+
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+
+  if (hours > 23 || minutes > 59) {
+    return null;
+  }
+
+  return hours * 60 + minutes;
+}
+
+function dateKey(now) {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function nowMinutes(now) {
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function isBeforeNow(date, time, now) {
+  const day = dayKey(date);
+
+  if (!day) {
+    return false;
+  }
+
+  const today = dateKey(now);
+
+  if (day < today) {
+    return true;
+  }
+
+  if (day > today) {
+    return false;
+  }
+
+  const minutes = clockMinutes(time);
+
+  if (minutes == null) {
+    return false;
+  }
+
+  return minutes < nowMinutes(now);
+}
+
+function isAfterNow(date, time, now) {
+  const day = dayKey(date);
+
+  if (!day) {
+    return false;
+  }
+
+  const today = dateKey(now);
+
+  if (day > today) {
+    return true;
+  }
+
+  if (day < today) {
+    return false;
+  }
+
+  const minutes = clockMinutes(time);
+
+  if (minutes == null) {
+    return false;
+  }
+
+  return minutes > nowMinutes(now);
+}
+
+export function isRequestActive(startDate, startTime, endDate, endTime, now = new Date()) {
+  if (!isBeforeNow(startDate, startTime, now)) {
+    return false;
+  }
+
+  if (!dayKey(endDate)) {
+    return true;
+  }
+
+  return isAfterNow(endDate, endTime, now);
+}
+
 function vehicleKey(vehicleId) {
   return String(vehicleId);
 }
@@ -54,6 +151,13 @@ function vehicleView(vehicle) {
 
 async function present(row) {
   const plain = row.get({ plain: true });
+  const active = isRequestActive(plain.startDate, plain.startTime, plain.endDate, plain.endTime);
+
+  if (plain.currentlyActive !== active) {
+    await row.update({ currentlyActive: active });
+    plain.currentlyActive = active;
+  }
+
   const vehicle = await db.vehicle.findByPk(vehicleKey(plain.vehicleId));
   const driver = plain.driverId == null ? null : await db.driver.findByPk(plain.driverId);
   const destination = plain.destId == null ? null : await db.destination.findByPk(plain.destId);
@@ -191,7 +295,13 @@ exports.findVehicles = async (_req, res) => {
 
 exports.findDrivers = async (_req, res) => {
   try {
-    const drivers = await db.driver.findAll({ order: [["driver_id", "ASC"]] });
+    const drivers = await db.driver.findAll({
+      where: {
+        license_status: "active",
+        availability: { [Op.in]: ["available", "on call"] },
+      },
+      order: [["driver_id", "ASC"]],
+    });
     return res.send(
       drivers.map((driver) => ({
         driverId: driver.driver_id,
@@ -274,7 +384,12 @@ exports.create = async (req, res) => {
     const row = await db.request.create({
       ...parsed.value,
       requesterId: req.user.id,
-      currentlyActive: true,
+      currentlyActive: isRequestActive(
+        parsed.value.startDate,
+        parsed.value.startTime,
+        parsed.value.endDate,
+        parsed.value.endTime
+      ),
     });
 
     return res.status(201).send(await present(row));
@@ -308,6 +423,12 @@ exports.update = async (req, res) => {
       ...parsed.value,
       requestType: row.requestType,
       requesterId: row.requesterId,
+      currentlyActive: isRequestActive(
+        parsed.value.startDate,
+        parsed.value.startTime,
+        parsed.value.endDate,
+        parsed.value.endTime
+      ),
     });
 
     return res.send(await present(row));

@@ -23,6 +23,7 @@ vi.mock("../src/services/services.js", () => ({
 const vehicle = { vehicleId: 12, license: "ABC-1234", make: "Ford", model: "Transit" };
 const driver = { driverId: 3, name: "Jane Doe" };
 const destination = { destId: 7, name: "State Capitol" };
+let driverChoices = [driver];
 
 const tripRequest = {
   requestId: 41,
@@ -139,7 +140,7 @@ function installGetMock() {
       return { data: [vehicle] };
     }
     if (path.includes("driver")) {
-      return { data: [driver] };
+      return { data: driverChoices };
     }
     if (path.includes("destination")) {
       return { data: [destination] };
@@ -182,6 +183,7 @@ describe("Feature 8 — Request Management", () => {
   beforeEach(() => {
     localStorage.clear();
     requests = [];
+    driverChoices = [driver];
     apiClient.get.mockReset();
     apiClient.post.mockReset();
     apiClient.put.mockReset();
@@ -260,6 +262,33 @@ describe("Feature 8 — Request Management", () => {
       expect(vehicleField.value).toContain("ABC-1234");
       expect(vehicleField.value).toContain("Ford");
       expect(vehicleField.value).toContain("Transit");
+    });
+
+    it("Trip form driver list only includes assignable drivers", async () => {
+      driverChoices = [
+        { driverId: 3, name: "Jane Doe", license_status: "active", availability: "available" },
+        { driverId: 4, name: "On Call Pat", license_status: "active", availability: "on call" },
+        { driverId: 5, name: "Suspended Sam", license_status: "suspended", availability: "available" },
+        { driverId: 6, name: "Expired Eli", license_status: "expired", availability: "available" },
+        { driverId: 7, name: "Off Duty", license_status: "active", availability: "not available" },
+      ];
+
+      ({ wrapper } = await mountRequests());
+      await openTripForm();
+
+      const driverInput = inputByLabel(/driver/i);
+      expect(driverInput).toBeTruthy();
+      driverInput.click();
+      await flushPromises();
+
+      const options = [...driverInput.closest(".v-input").querySelectorAll("[role='option']")].map((element) =>
+        element.textContent.trim()
+      );
+
+      expect(options).toEqual(["Jane Doe", "On Call Pat"]);
+      expect(options).not.toContain("Suspended Sam");
+      expect(options).not.toContain("Expired Eli");
+      expect(options).not.toContain("Off Duty");
     });
 
     it("User creates a trip request with a missing required field", async () => {

@@ -31,8 +31,21 @@ const selectedVehicle = computed(() =>
   props.vehicles.find((item) => item.vehicleId === props.form.vehicleId)
 );
 
+function isAssignableDriver(item) {
+  const status = String(item.license_status ?? "").trim().toLowerCase();
+  const availability = String(item.availability ?? "").trim().toLowerCase();
+
+  if (!status && !availability) {
+    return true;
+  }
+
+  return status === "active" && (availability === "available" || availability === "on call");
+}
+
+const assignableDrivers = computed(() => props.drivers.filter(isAssignableDriver));
+
 const selectedDriver = computed(() =>
-  props.drivers.find((item) => item.driverId === props.form.driverId)
+  assignableDrivers.value.find((item) => item.driverId === props.form.driverId)
 );
 
 const selectedDestination = computed(() =>
@@ -84,7 +97,7 @@ function pickDestination(item) {
     <input readonly :value="selectedDriver ? selectedDriver.name : ''" @click="driverOpen = true" />
     <div v-if="driverOpen">
       <div
-        v-for="item in drivers"
+        v-for="item in assignableDrivers"
         :key="item.driverId"
         role="option"
         class="v-list-item"

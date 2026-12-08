@@ -91,7 +91,7 @@
 - **FR-006**: `numPeople` MUST be a positive integer for `trip` requests.
 - **FR-007**: This feature MUST deliver request CRUD and a **single-view** requests UI in `Requests.vue` (dialog-based add/edit/delete). No sidebar/main split.
 - **FR-008**: The vehicle's license, make, and model MUST be displayed in the form and rows, derived from `vehicleId` (not entered by the user, not stored on the request).
-- **FR-009**: Driver and destination MUST be chosen through dropdown menus populated from `GET /drivers` and `GET /destinations`.
+- **FR-009**: Driver and destination MUST be chosen through dropdown menus populated from `GET /driver-choices` and `GET /destination-choices`. The Driver field MUST list only drivers whose `license_status` is `active` and whose `availability` is `available` or `on call`. It MUST NOT list a driver with a `suspended` or `expired` license, and it MUST NOT list a driver who is `not available`.
 - **FR-010**: Date and time MUST be chosen through calendar/time pickers, not free-text.
 - **FR-011**: Signed-out users MUST NOT have access to any `/requests` routes.
 - **FR-012**: A user MUST NOT read, edit, or delete another user's request unless they are an administrator.
@@ -259,7 +259,7 @@ Requests are owned by the user who created them (`requesterId`).
 
 - Heading: **Requests**
 - Primary action: **+ New Request** opens a `<v-dialog>`. The dialog starts on **Trip**. **Trip** is shown to every signed-in user. **Maintenance** is shown only when the signed-in role is `admin` or `maintenance`. The matching form follows the selection. **Add** / **Cancel** buttons sit at the bottom right. Use class `oc-cta` on **Add** and **+ New Request** (per [ui-style-system.mdc](../../.cursor/rules/ui-style-system.mdc)). Clicking outside the dialog closes it. The edit dialog matches this layout and uses **Save** instead of **Add**. The requests table keeps its column headers when it has no rows.
-- **Trip form fields:** vehicle dropdown (shows license, make, model), driver dropdown, destination dropdown, start date + time pickers, end date + time pickers, number of people.
+- **Trip form fields:** vehicle dropdown (shows license, make, model), driver dropdown (only drivers with an active license who are available or on call), destination dropdown, start date + time pickers, end date + time pickers, number of people.
 
 ### [Form: Maintenance Requests] Component Name `MaintenanceRequestForm.vue`
 
@@ -332,6 +332,24 @@ Type-dependent requirements are enforced in model/controller validation, not by 
 - **And** vehicle `ABC-1234` (Ford Transit) exists
 - **When** I select that vehicle in the trip form
 - **Then** I see its license, make, and model displayed
+
+#### Scenario: Trip form driver list only includes assignable drivers
+
+- **Given** I am signed in
+- **And** drivers exist with license statuses `active`, `suspended`, and `expired`
+- **And** drivers exist with availability `available`, `on call`, and `not available`
+- **When** I open the new request dialog with type **Trip**
+- **And** I open the **Driver** dropdown
+- **Then** I see drivers whose license is `active` and who are `available` or `on call`
+- **And** I do not see drivers with a `suspended` or `expired` license
+- **And** I do not see drivers who are `not available`
+
+#### Scenario: Driver choices omit ineligible drivers
+
+- **Given** I am signed in
+- **And** drivers exist with mixed license and availability
+- **When** I request `GET /driver-choices`
+- **Then** the API returns only drivers whose `license_status` is `active` and whose `availability` is `available` or `on call`
 
 #### Scenario: User creates a trip request with a missing required field
 
@@ -557,6 +575,8 @@ Type-dependent requirements are enforced in model/controller validation, not by 
 | ------ | ------------------------------------------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------- |
 | US-8.1 | User creates a trip request                                  | `backend/tests/requests.test.js`, `frontend/tests/Requests.test.js` | `User creates a trip request`                                  |
 | US-8.1 | Trip form shows vehicle details                              | `frontend/tests/Requests.test.js`                                   | `Trip form shows vehicle details`                              |
+| US-8.1 | Trip form driver list only includes assignable drivers       | `frontend/tests/Requests.test.js`                                   | `Trip form driver list only includes assignable drivers`       |
+| US-8.1 | Driver choices omit ineligible drivers                       | `backend/tests/requests.test.js`                                    | `Driver choices omit ineligible drivers`                       |
 | US-8.1 | User creates a trip request with a missing required field    | `frontend/tests/Requests.test.js`                                   | `User creates a trip request with a missing required field`    |
 | US-8.1 | User creates a trip request with an end before the start     | `backend/tests/requests.test.js`, `frontend/tests/Requests.test.js` | `User creates a trip request with an end before the start`     |
 | US-8.1 | User creates a trip request with an invalid number of people | `backend/tests/requests.test.js`                                    | `User creates a trip request with an invalid number of people` |
