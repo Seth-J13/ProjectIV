@@ -50,6 +50,9 @@ async function logout() {
     <v-btn variant="text" type="button" @click="router.push({ name: 'landing' })">
       Landing
     </v-btn>
+    <v-btn variant="text" type="button" @click="router.push({ name: 'requests' })">
+      Requests
+    </v-btn>
     <v-btn
       v-if="user?.role === 'admin'"
       variant="text"
@@ -93,12 +96,21 @@ async function logout() {
     </v-btn>
     <v-spacer />
     <v-menu>
-      <template #activator="{ props }">
-        <v-btn v-bind="props" icon variant="text" aria-label="Account menu">
-          <v-avatar color="primary" size="40">
-            <span>{{ initials }}</span>
-          </v-avatar>
-        </v-btn>
+      <template #activator="{ props: menuProps }">
+        <v-tooltip text="Account" location="top">
+          <template #activator="{ props: tooltipProps }">
+            <v-btn
+              v-bind="{ ...tooltipProps, ...menuProps }"
+              icon
+              variant="text"
+              aria-label="Account menu"
+            >
+              <v-avatar color="primary" size="40">
+                <span>{{ initials }}</span>
+              </v-avatar>
+            </v-btn>
+          </template>
+        </v-tooltip>
       </template>
       <v-list>
         <v-list-item :title="displayName" :subtitle="user.email" />

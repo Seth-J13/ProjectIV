@@ -416,15 +416,18 @@ onUnmounted(() => {
     @dragover="onContainerDragOver"
     @drop="onDrop"
   >
-    <h2 v-if="heading" class="text-center">{{ heading }}</h2>
-    <p v-if="canAdd" class="text-center">Drop or Upload Image Here</p>
-    <v-progress-linear v-if="loading || uploading" indeterminate color="primary" />
-    <v-alert v-if="errorMessage" type="error" class="mb-3">{{ errorMessage }}</v-alert>
-    <div v-if="canAdd && choicesOpen" class="image-choices">
-      <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click.stop="openCloud">From Cloud</v-btn>
-      <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click.stop="pickComputer">From Computer</v-btn>
+    <div v-if="canAdd" class="images-drop-zone">
+      <p v-if="heading" class="text-subtitle-2 text-center font-weight-bold">{{ heading }}</p>
+      <p class="text-center">Drop or Upload Image Here</p>
+      <v-progress-linear v-if="loading || uploading" indeterminate color="primary" />
+      <v-alert v-if="errorMessage" type="error" class="mb-3">{{ errorMessage }}</v-alert>
+      <div v-if="choicesOpen" class="image-choices">
+        <v-btn color="primary" variant="elevated" class="oc-cta image-choice-btn" type="button" @click.stop="openCloud">From Cloud</v-btn>
+        <v-btn color="primary" variant="elevated" class="oc-cta image-choice-btn" type="button" @click.stop="pickComputer">From Computer</v-btn>
+      </div>
+      <input ref="fileInput" type="file" multiple accept="image/*" hidden @change="acceptFiles($event.target.files)" />
     </div>
-    <input v-if="canAdd" ref="fileInput" type="file" multiple accept="image/*" hidden @change="acceptFiles($event.target.files)" />
+    <p v-else-if="heading" class="text-subtitle-2 text-center font-weight-bold">{{ heading }}</p>
     <ImagesDetails
       :type="type"
       :parent-id="parentId"
@@ -444,9 +447,27 @@ onUnmounted(() => {
       @dragover.prevent
       @drop.stop.prevent="acceptFiles($event.dataTransfer?.files)"
     >
-      <div class="v-overlay__scrim" @click.stop="emphasizeCloud"></div>
-      <v-card class="cloud-dialog-card" rounded="lg">
-        <v-btn class="dialog-x" color="secondary" variant="text" type="button" aria-label="X" @click.stop="cloudOpen = false">X</v-btn>
+      <div class="cloud-dialog-scrim" @click.stop="emphasizeCloud"></div>
+      <v-card
+        class="cloud-dialog-card"
+        :class="{ 'cloud-dialog-card--idle': !driveFiles }"
+        rounded="lg"
+      >
+        <v-tooltip text="Close" location="top">
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              class="dialog-x"
+              color="secondary"
+              variant="text"
+              type="button"
+              aria-label="X"
+              @click.stop="cloudOpen = false"
+            >
+              X
+            </v-btn>
+          </template>
+        </v-tooltip>
         <div class="cloud-actions">
           <v-btn color="primary" variant="elevated" class="oc-cta" type="button" @click.stop="browseGoogleDrive">Google Drive</v-btn>
         </div>
@@ -494,6 +515,12 @@ onUnmounted(() => {
 
 <style scoped>
 .images-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.images-drop-zone {
   background: rgb(var(--v-theme-surface-variant));
   border: 1px dashed rgb(var(--v-theme-outline));
   border-radius: 8px;
@@ -504,9 +531,13 @@ onUnmounted(() => {
 .cloud-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 16px;
   justify-content: center;
   margin-top: 8px;
+}
+
+.image-choice-btn {
+  min-width: 160px;
 }
 
 .cloud-dialog {
@@ -518,11 +549,29 @@ onUnmounted(() => {
   justify-content: center;
 }
 
+.cloud-dialog-scrim {
+  position: absolute;
+  inset: 0;
+}
+
 .cloud-dialog-card {
   position: relative;
   z-index: 1;
   width: min(480px, calc(100% - 32px));
+  min-height: 160px;
   padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cloud-dialog-card--idle {
+  min-height: 160px;
+}
+
+.cloud-dialog-card--idle .cloud-actions {
+  flex: 1;
+  align-items: center;
+  margin-top: 0;
 }
 
 .dialog-x {
@@ -534,7 +583,7 @@ onUnmounted(() => {
 .drive-browser {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 16px;
   margin-top: 12px;
 }
 
@@ -542,7 +591,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 240px;
+  max-height: 160px;
   overflow-y: auto;
 }
 

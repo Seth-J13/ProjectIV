@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
     </div>
     <v-alert v-if="errorMessage" type="error" class="mb-3">{{ errorMessage }}</v-alert>
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-3" />
-    <p v-if="!loading && visible.length === 0">No notes.</p>
+    <p v-if="!loading && visible.length === 0" class="text-center text-subtitle-1 py-4">No notes.</p>
     <div class="v-list notes-scroll">
       <v-card
         v-for="item in visible"
@@ -374,20 +374,37 @@ onBeforeUnmount(() => {
               <div>{{ item.text }}</div>
             </div>
             <v-spacer />
-            <v-btn icon size="small" variant="text" type="button" aria-label="Edit" @click.stop="openEdit(item)">
-              <v-icon icon="mdi-pencil" />
-            </v-btn>
-            <v-btn
-              v-if="canRemove(item)"
-              icon
-              size="small"
-              variant="text"
-              type="button"
-              aria-label="Delete"
-              @click.stop="openDelete(item)"
-            >
-              <v-icon icon="mdi-delete" />
-            </v-btn>
+            <v-tooltip text="Edit" location="top">
+              <template #activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon
+                  size="small"
+                  variant="text"
+                  type="button"
+                  aria-label="Edit"
+                  @click.stop="openEdit(item)"
+                >
+                  <v-icon icon="mdi-pencil" />
+                </v-btn>
+              </template>
+            </v-tooltip>
+            <v-tooltip v-if="canRemove(item)" text="Delete" location="top">
+              <template #activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon
+                  class="icon-delete"
+                  size="small"
+                  variant="text"
+                  type="button"
+                  aria-label="Delete"
+                  @click.stop="openDelete(item)"
+                >
+                  <v-icon icon="mdi-delete" />
+                </v-btn>
+              </template>
+            </v-tooltip>
           </div>
         </v-card-text>
       </v-card>
@@ -451,7 +468,7 @@ onBeforeUnmount(() => {
           <v-card-text>Delete this note?</v-card-text>
           <v-card-actions>
             <v-spacer />
-            <v-btn color="secondary" variant="text" type="button" @click.stop="pendingDelete = null">Cancel</v-btn>
+            <v-btn color="primary" variant="text" type="button" @click.stop="pendingDelete = null">Cancel</v-btn>
             <v-btn
               color="primary"
               variant="elevated"
@@ -484,7 +501,6 @@ onBeforeUnmount(() => {
 .note-dialog .v-overlay__scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
 }
 
 .note-dialog-card {

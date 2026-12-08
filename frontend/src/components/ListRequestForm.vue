@@ -67,52 +67,65 @@ function vehicleLabel(row) {
     </v-col>
   </v-row>
 
-  <p v-if="empty">No requests yet. Create a request.</p>
+  <p v-if="empty" class="text-medium-emphasis">No requests yet. Create a request.</p>
 
-  <v-table>
-    <thead>
-      <tr>
-        <th>Request</th>
-        <th>Type</th>
-        <th>Vehicle</th>
-        <th>Driver</th>
-        <th>Destination</th>
-        <th>Start Date</th>
-        <th>End Date</th>
-        <th>People</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="row in requests" :key="row.requestId">
-        <td>{{ row.requestId }}</td>
-        <td>{{ typeLabel(row.requestType) }}</td>
-        <td>{{ vehicleLabel(row) }}</td>
-        <td>{{ row.driver?.name }}</td>
-        <td>{{ row.destination?.name }}</td>
-        <td>{{ row.startDate }}</td>
-        <td>{{ row.endDate }}</td>
-        <td>{{ row.numPeople }}</td>
-        <td>
-          <v-btn
-            icon="mdi-pencil"
-            size="small"
-            variant="text"
-            type="button"
-            aria-label="Edit request"
-            @click="emit('edit', row)"
-          />
-          <v-btn
-            icon="mdi-delete"
-            size="small"
-            variant="text"
-            type="button"
-            aria-label="Delete request"
-            @click="emit('delete', row)"
-          />
-        </td>
-      </tr>
-    </tbody>
-  </v-table>
+  <v-card rounded="lg" elevation="2">
+    <v-table density="comfortable">
+      <thead>
+        <tr>
+          <th>Request</th>
+          <th>Type</th>
+          <th>Vehicle</th>
+          <th>Driver</th>
+          <th>Destination</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>People</th>
+          <th class="table-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="row in requests" :key="row.requestId">
+          <td>{{ row.requestId }}</td>
+          <td>{{ typeLabel(row.requestType) }}</td>
+          <td>{{ vehicleLabel(row) }}</td>
+          <td>{{ row.driver?.name }}</td>
+          <td>{{ row.destination?.name }}</td>
+          <td>{{ row.startDate }}</td>
+          <td>{{ row.endDate }}</td>
+          <td>{{ row.numPeople }}</td>
+          <td class="table-actions">
+            <v-tooltip text="Edit" location="top">
+              <template #activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon="mdi-pencil"
+                  size="small"
+                  variant="text"
+                  type="button"
+                  aria-label="Edit request"
+                  @click="emit('edit', row)"
+                />
+              </template>
+            </v-tooltip>
+            <v-tooltip text="Delete" location="top">
+              <template #activator="{ props }">
+                <v-btn
+                  v-bind="props"
+                  icon="mdi-delete"
+                  class="icon-delete"
+                  size="small"
+                  variant="text"
+                  type="button"
+                  aria-label="Delete request"
+                  @click="emit('delete', row)"
+                />
+              </template>
+            </v-tooltip>
+          </td>
+        </tr>
+      </tbody>
+    </v-table>
+  </v-card>
 </template>
 

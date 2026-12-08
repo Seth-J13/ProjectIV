@@ -18,7 +18,7 @@ export default (sequelize, Sequelize) => {
       email: {
         type: Sequelize.STRING,
         allowNull: false,
-        unique: true,
+        unique: "users_email_uk",
       },
       password: {
         type: Sequelize.STRING,
@@ -31,7 +31,7 @@ export default (sequelize, Sequelize) => {
       googleSub: {
         type: Sequelize.STRING,
         allowNull: true,
-        unique: true,
+        unique: "users_googleSub_uk",
       },
     },
     {

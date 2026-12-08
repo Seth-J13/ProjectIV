@@ -736,10 +736,10 @@ async function removeFuel(fuel) {
         <v-card-actions>
           <v-spacer />
           <template v-if="noteMode === 'view'">
-            <v-btn color="secondary" variant="text" type="button" @click="closeNote">Close</v-btn>
+            <v-btn color="primary" variant="text" type="button" @click="closeNote">Close</v-btn>
           </template>
           <template v-else>
-            <v-btn color="secondary" variant="text" type="button" @click="closeNote">Cancel</v-btn>
+            <v-btn color="primary" variant="text" type="button" @click="closeNote">Cancel</v-btn>
             <v-btn
               color="primary"
               variant="elevated"
@@ -748,7 +748,7 @@ async function removeFuel(fuel) {
               :loading="saving"
               @click="submitNote"
             >
-              {{ noteMode === "edit" ? "Update Note" : "Add Note" }}
+              {{ noteMode === "edit" ? "Save" : "Add" }}
             </v-btn>
           </template>
         </v-card-actions>
@@ -764,7 +764,7 @@ async function removeFuel(fuel) {
         <v-card-text>Confirm Completion?</v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelComplete">cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="cancelComplete">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -773,7 +773,7 @@ async function removeFuel(fuel) {
             :loading="saving"
             @click="confirmComplete"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -799,7 +799,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeMileage">cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="closeMileage">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -808,7 +808,7 @@ async function removeFuel(fuel) {
             :loading="saving"
             @click="submitMileage"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -899,7 +899,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="resetInfoDialogs">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="resetInfoDialogs">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -908,7 +908,7 @@ async function removeFuel(fuel) {
             :loading="saving"
             @click="submitInfo"
           >
-            Update Maintenance Info
+            Save
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -926,7 +926,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="cancelConfirm">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -934,7 +934,7 @@ async function removeFuel(fuel) {
             type="button"
             @click="saveInfo"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -951,7 +951,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="cancelConfirm">cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="cancelConfirm">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -959,7 +959,7 @@ async function removeFuel(fuel) {
             type="button"
             @click="confirmFuelType"
           >
-            confirm
+            Confirm
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -975,40 +975,51 @@ async function removeFuel(fuel) {
           <v-alert v-if="modalAlert" :type="modalAlert.type" density="compact" class="mb-4">
             {{ modalAlert.message }}
           </v-alert>
-          <v-table>
+          <v-table density="comfortable">
             <thead>
               <tr>
                 <th>Fuel Type</th>
-                <th>Actions</th>
+                <th class="table-actions">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="fuel in fuels" :key="fuel.fuel_id">
                 <td>{{ fuel.fuel_type }}</td>
-                <td>
-                  <v-btn
-                    icon="mdi-pencil"
-                    size="small"
-                    variant="text"
-                    type="button"
-                    aria-label="Edit"
-                    @click="openFuelForm('edit', fuel)"
-                  />
-                  <v-btn
-                    icon="mdi-delete"
-                    size="small"
-                    variant="text"
-                    type="button"
-                    aria-label="Delete"
-                    @click="removeFuel(fuel)"
-                  />
+                <td class="table-actions">
+                  <v-tooltip text="Edit" location="top">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="mdi-pencil"
+                        size="small"
+                        variant="text"
+                        type="button"
+                        aria-label="Edit"
+                        @click="openFuelForm('edit', fuel)"
+                      />
+                    </template>
+                  </v-tooltip>
+                  <v-tooltip text="Delete" location="top">
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        icon="mdi-delete"
+                        class="icon-delete"
+                        size="small"
+                        variant="text"
+                        type="button"
+                        aria-label="Delete"
+                        @click="removeFuel(fuel)"
+                      />
+                    </template>
+                  </v-tooltip>
                 </td>
               </tr>
             </tbody>
           </v-table>
         </v-card-text>
         <v-card-actions>
-          <v-btn color="secondary" variant="text" type="button" @click="closeFuelManagement">
+          <v-btn color="primary" variant="text" type="button" @click="closeFuelManagement">
             Back
           </v-btn>
           <v-spacer />
@@ -1045,7 +1056,7 @@ async function removeFuel(fuel) {
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn color="secondary" variant="text" type="button" @click="closeFuelForm">Cancel</v-btn>
+          <v-btn color="primary" variant="text" type="button" @click="closeFuelForm">Cancel</v-btn>
           <v-btn
             color="primary"
             variant="elevated"
@@ -1053,7 +1064,7 @@ async function removeFuel(fuel) {
             type="button"
             @click="submitFuel"
           >
-            {{ fuelMode === "edit" ? "update" : "add" }}
+            {{ fuelMode === "edit" ? "Save" : "Add" }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -1098,7 +1109,7 @@ async function removeFuel(fuel) {
 
     <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4" />
 
-    <v-card class="mb-6" rounded="lg">
+    <v-card class="mb-6" rounded="lg" elevation="2">
       <v-card-item>
         <v-card-title>Maintenance Info</v-card-title>
       </v-card-item>
@@ -1121,7 +1132,7 @@ async function removeFuel(fuel) {
       </v-card-text>
     </v-card>
 
-    <v-card rounded="lg">
+    <v-card rounded="lg" elevation="2">
       <v-card-item>
         <v-card-title>Maintenance Notes</v-card-title>
         <template #append>
@@ -1132,52 +1143,61 @@ async function removeFuel(fuel) {
             type="button"
             @click="openNote('add')"
           >
-            Add Note
+            + New Note
           </v-btn>
         </template>
       </v-card-item>
-      <v-card-text>
-        <v-alert v-if="!loading && notes.length === 0" type="info" density="compact" class="mb-4">
-          No maintenance notes to display
-        </v-alert>
-        <v-table>
-          <thead>
-            <tr>
-              <th>Subject</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="note in notes"
-              :key="note.note_id"
-              class="note-row"
-              :data-note-subject="note.subject"
-              @click="openNote('view', note)"
-            >
-              <td>{{ note.subject }}</td>
-              <td>
-                <v-btn
-                  icon="mdi-pencil"
-                  size="small"
-                  variant="text"
-                  type="button"
-                  aria-label="Edit Note"
-                  @click.stop="openNote('edit', note)"
-                />
-                <v-btn
-                  icon="mdi-delete"
-                  size="small"
-                  variant="text"
-                  type="button"
-                  aria-label="Delete Note"
-                  @click.stop="openComplete(note)"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </v-table>
-      </v-card-text>
+      <v-table density="comfortable">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th class="table-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="note in notes"
+            :key="note.note_id"
+            class="note-row cursor-pointer"
+            :data-note-subject="note.subject"
+            @click="openNote('view', note)"
+          >
+            <td>{{ note.subject }}</td>
+            <td class="table-actions">
+              <v-tooltip text="Edit" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-pencil"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Edit Note"
+                    @click.stop="openNote('edit', note)"
+                  />
+                </template>
+              </v-tooltip>
+              <v-tooltip text="Delete" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-delete"
+                    class="icon-delete"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    aria-label="Delete Note"
+                    @click.stop="openComplete(note)"
+                  />
+                </template>
+              </v-tooltip>
+            </td>
+          </tr>
+          <tr v-if="!loading && notes.length === 0">
+            <td colspan="2" class="text-medium-emphasis">No maintenance notes to display</td>
+          </tr>
+        </tbody>
+      </v-table>
     </v-card>
 
     <NotesList
@@ -1212,7 +1232,6 @@ async function removeFuel(fuel) {
 .modal-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
 }
 
 .modal-card {

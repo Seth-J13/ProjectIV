@@ -283,51 +283,64 @@ onUnmounted(() => {
       No destinations yet. Add a destination to view its details.
     </v-alert>
 
-    <v-table>
-      <thead>
-        <tr>
-          <th @click="toggleSort('dest_name')">Name</th>
-          <th>Street Address</th>
-          <th>Address Line 2</th>
-          <th @click="toggleSort('city')">City</th>
-          <th @click="toggleSort('state')">State</th>
-          <th @click="toggleSort('zip')">Zip Code</th>
-          <th>Visited</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="row in visibleRows" :key="row.id">
-          <td>{{ row.dest_name }}</td>
-          <td>{{ row.addr_line_1 }}</td>
-          <td>{{ row.addr_line_2 || "" }}</td>
-          <td>{{ row.city }}</td>
-          <td>{{ row.state }}</td>
-          <td>{{ row.zip }}</td>
-          <td>{{ row.last_visited || "not visited" }}</td>
-          <td>
-            <v-btn
-              icon="mdi-pencil"
-              size="small"
-              variant="text"
-              type="button"
-              data-destination-opener
-              aria-label="Edit"
-              @click.stop="openEdit(row)"
-            />
-            <v-btn
-              icon="mdi-delete"
-              size="small"
-              variant="text"
-              type="button"
-              data-destination-opener
-              aria-label="Delete"
-              @click.stop="openDelete(row)"
-            />
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
+    <v-card rounded="lg" elevation="2">
+      <v-table density="comfortable">
+        <thead>
+          <tr>
+            <th @click="toggleSort('dest_name')">Name</th>
+            <th>Street Address</th>
+            <th>Address Line 2</th>
+            <th @click="toggleSort('city')">City</th>
+            <th @click="toggleSort('state')">State</th>
+            <th @click="toggleSort('zip')">Zip Code</th>
+            <th>Visited</th>
+            <th class="table-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in visibleRows" :key="row.id">
+            <td>{{ row.dest_name }}</td>
+            <td>{{ row.addr_line_1 }}</td>
+            <td>{{ row.addr_line_2 || "" }}</td>
+            <td>{{ row.city }}</td>
+            <td>{{ row.state }}</td>
+            <td>{{ row.zip }}</td>
+            <td>{{ row.last_visited || "not visited" }}</td>
+            <td class="table-actions">
+              <v-tooltip text="Edit" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-pencil"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    data-destination-opener
+                    aria-label="Edit"
+                    @click.stop="openEdit(row)"
+                  />
+                </template>
+              </v-tooltip>
+              <v-tooltip text="Delete" location="top">
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    icon="mdi-delete"
+                    class="icon-delete"
+                    size="small"
+                    variant="text"
+                    type="button"
+                    data-destination-opener
+                    aria-label="Delete"
+                    @click.stop="openDelete(row)"
+                  />
+                </template>
+              </v-tooltip>
+            </td>
+          </tr>
+        </tbody>
+      </v-table>
+    </v-card>
 
     <div ref="sentinel" />
     <v-btn v-if="showTop" class="mt-4" @click="toTop">Top ↑</v-btn>
@@ -338,7 +351,11 @@ onUnmounted(() => {
       style="position: fixed; bottom: 16px; left: 16px; z-index: 40; padding: 12px"
     >
       {{ toast }}
-      <v-btn size="small" icon aria-label="Close" @click="clearToast">×</v-btn>
+      <v-tooltip text="Close" location="top">
+        <template #activator="{ props }">
+          <v-btn v-bind="props" size="small" icon aria-label="Close" @click="clearToast">×</v-btn>
+        </template>
+      </v-tooltip>
     </div>
 
     <v-dialog v-model="showForm" max-width="560" persistent>
@@ -355,7 +372,8 @@ onUnmounted(() => {
       <v-card ref="deleteCard">
         <v-card-title>Delete Destination</v-card-title>
         <v-card-actions>
-          <v-btn color="primary" variant="text" class="oc-cta" type="button" @click="closeDelete">Cancel</v-btn>
+          <v-spacer />
+          <v-btn color="primary" variant="text" type="button" @click="closeDelete">Cancel</v-btn>
           <v-btn color="primary" variant="elevated" class="oc-cta" type="button" :loading="deleting" @click="confirmDelete">Delete</v-btn>
         </v-card-actions>
       </v-card>

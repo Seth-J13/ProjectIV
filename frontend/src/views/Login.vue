@@ -366,7 +366,4 @@ function continueWithGoogle() {
   width: calc(100% - 32px);
 }
 
-.create-account-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.32);
-}
 </style>
