@@ -232,10 +232,10 @@ describe("Feature 12 — Landing Vue", () => {
           .findAllComponents({ name: "VTextField" })
           .find((field) => field.props("label") === label)
           .find("input").element.value;
-      expect(fieldValue("Vehicle")).toBe("ABC344 Honda Accord");
-      expect(fieldValue("License")).toBe("ABC344");
+      expect(fieldValue("Vehicle")).toBe("ABC344 Honda Accord 2014");
       expect(fieldValue("Make")).toBe("Honda");
       expect(fieldValue("Model")).toBe("Accord");
+      expect(fieldValue("Year")).toBe("2014");
       expect(apiCalls()).toBe(before);
     });
 

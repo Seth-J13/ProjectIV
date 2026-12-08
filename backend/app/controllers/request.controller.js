@@ -25,12 +25,122 @@ function parseId(value) {
   return null;
 }
 
-function stamp(date, time) {
-  if (!date) {
+function dayKey(value) {
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(text(value));
+  return match ? match[1] : "";
+}
+
+function clockMinutes(value) {
+  const match = /^(\d{1,2}):(\d{2})/.exec(text(value));
+
+  if (!match) {
     return null;
   }
 
-  return new Date(`${date}T${time || "00:00"}`);
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+
+  if (hours > 23 || minutes > 59) {
+    return null;
+  }
+
+  return hours * 60 + minutes;
+}
+
+function dateKey(now) {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function nowMinutes(now) {
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function isBeforeNow(date, time, now) {
+  const day = dayKey(date);
+
+  if (!day) {
+    return false;
+  }
+
+  const today = dateKey(now);
+
+  if (day < today) {
+    return true;
+  }
+
+  if (day > today) {
+    return false;
+  }
+
+  const minutes = clockMinutes(time);
+
+  if (minutes == null) {
+    return false;
+  }
+
+  return minutes < nowMinutes(now);
+}
+
+function isAfterNow(date, time, now) {
+  const day = dayKey(date);
+
+  if (!day) {
+    return false;
+  }
+
+  const today = dateKey(now);
+
+  if (day > today) {
+    return true;
+  }
+
+  if (day < today) {
+    return false;
+  }
+
+  const minutes = clockMinutes(time);
+
+  if (minutes == null) {
+    return false;
+  }
+
+  return minutes > nowMinutes(now);
+}
+
+export function isRequestActive(startDate, startTime, endDate, endTime, now = new Date()) {
+  if (!isBeforeNow(startDate, startTime, now)) {
+    return false;
+  }
+
+  if (!dayKey(endDate)) {
+    return true;
+  }
+
+  return isAfterNow(endDate, endTime, now);
+}
+
+function scheduleError(startDate, startTime, endDate, endTime) {
+  const startDay = dayKey(startDate);
+  const endDay = dayKey(endDate);
+
+  if (startDay && endDay && endDay < startDay) {
+    return "end must be after start.";
+  }
+
+  if (startDay && endDay && endDay > startDay) {
+    return "";
+  }
+
+  const startMinutes = clockMinutes(startTime);
+  const endMinutes = clockMinutes(endTime);
+
+  if (startMinutes == null || endMinutes == null || endMinutes > startMinutes) {
+    return "";
+  }
+
+  return "end must be after start.";
 }
 
 function dayKey(value) {
@@ -138,15 +248,53 @@ function vehicleView(vehicle) {
     return null;
   }
 
-  const vin = String(vehicle.vin);
-  const vehicleId = /^[0-9]+$/.test(vin) ? Number(vin) : vin;
-
   return {
-    vehicleId,
+    vehicleId: String(vehicle.vin),
     license: vehicle.license_plate_num ?? null,
     make: vehicle.make,
     model: vehicle.model,
+    year: vehicle.year ?? null,
   };
+}
+
+// Feature 12: the Landing lists need year, availability, and whether a vehicle is in use.
+// `inUse` is computed here so no role has to read other users' requests to learn it.
+function vehicleListView(vehicle, inUseVins) {
+  return {
+    ...vehicleView(vehicle),
+    year: vehicle.year,
+    available: Boolean(vehicle.available),
+    inUse: inUseVins.has(String(vehicle.vin)),
+  };
+}
+
+async function vehiclesInUse() {
+  const rows = await db.request.findAll({
+    attributes: ["vehicleId", "startDate", "startTime", "endDate", "endTime"],
+  });
+  const inUse = new Set();
+
+  for (const row of rows) {
+    if (isRequestActive(row.startDate, row.startTime, row.endDate, row.endTime)) {
+      inUse.add(String(row.vehicleId));
+    }
+  }
+
+  return inUse;
+}
+
+// Admin reads every request. Maintenance reads its own plus every maintenance request.
+// Everyone else reads only their own.
+function requestScope(user) {
+  if (user.role === "admin") {
+    return {};
+  }
+
+  if (user.role === "maintenance") {
+    return { [Op.or]: [{ requesterId: user.id }, { requestType: "maintenance" }] };
+  }
+
+  return { requesterId: user.id };
 }
 
 async function present(row) {
@@ -186,9 +334,9 @@ async function readPayload(body, requestType) {
     return { error: "request type is required." };
   }
 
-  const vehicleId = parseId(body.vehicleId);
+  const vehicleId = text(body.vehicleId);
 
-  if (vehicleId === null) {
+  if (!vehicleId) {
     return { error: "vehicle is required." };
   }
 
@@ -223,16 +371,8 @@ async function readPayload(body, requestType) {
       return { error: "start date is required." };
     }
 
-    if (!value.startTime) {
-      return { error: "start time is required." };
-    }
-
     if (!value.endDate) {
       return { error: "end date is required." };
-    }
-
-    if (!value.endTime) {
-      return { error: "end time is required." };
     }
 
     const people = Number(body.numPeople);
@@ -241,11 +381,10 @@ async function readPayload(body, requestType) {
       return { error: "number of people must be at least 1." };
     }
 
-    const start = stamp(value.startDate, value.startTime);
-    const end = stamp(value.endDate, value.endTime);
+    const order = scheduleError(value.startDate, value.startTime, value.endDate, value.endTime);
 
-    if (end < start) {
-      return { error: "end must be after start." };
+    if (order) {
+      return { error: order };
     }
 
     value.numPeople = people;
@@ -260,8 +399,10 @@ async function readPayload(body, requestType) {
   value.vehicleId = vehicle.vin;
 
   if (requestType === "maintenance") {
-    if (!value.endDate && value.startDate) {
-      value.endDate = value.startDate;
+    const order = scheduleError(value.startDate, value.startTime, value.endDate, value.endTime);
+
+    if (order) {
+      return { error: order };
     }
 
     return { value };
@@ -286,7 +427,8 @@ async function readPayload(body, requestType) {
 exports.findVehicles = async (_req, res) => {
   try {
     const vehicles = await db.vehicle.findAll({ order: [["vin", "ASC"]] });
-    return res.send(vehicles.map(vehicleView));
+    const inUseVins = await vehiclesInUse();
+    return res.send(vehicles.map((vehicle) => vehicleListView(vehicle, inUseVins)));
   } catch (error) {
     logger.error(error.message);
     return res.status(500).send({ message: "Unable to load vehicles." });
@@ -331,8 +473,10 @@ exports.findDestinations = async (_req, res) => {
 
 exports.findAll = async (req, res) => {
   try {
-    const where = req.user.role === "admin" ? {} : { requesterId: req.user.id };
-    const rows = await db.request.findAll({ where, order: [["requestId", "ASC"]] });
+    const rows = await db.request.findAll({
+      where: requestScope(req.user),
+      order: [["requestId", "ASC"]],
+    });
     const presented = [];
 
     for (const row of rows) {
@@ -370,7 +514,11 @@ exports.findOne = async (req, res) => {
 exports.create = async (req, res) => {
   const requestType = text(req.body.requestType);
 
-  if (requestType === "maintenance" && req.user.role !== "admin") {
+  if (
+    requestType === "maintenance" &&
+    req.user.role !== "admin" &&
+    req.user.role !== "maintenance"
+  ) {
     return res.status(403).send({ message: "Admin access required." });
   }
 
@@ -450,6 +598,15 @@ exports.remove = async (req, res) => {
 
     if (!row) {
       return res.status(404).send({ message: `Request with id=${requestId} not found.` });
+    }
+
+    const notes = await db.note.findAll({ where: { request_id: row.requestId } });
+    const noteIds = notes.map((note) => note.note_id);
+
+    if (noteIds.length) {
+      await db.contributor.destroy({ where: { note_id: noteIds } });
+      await db.noteImage.destroy({ where: { note_id: noteIds } });
+      await db.note.destroy({ where: { note_id: noteIds } });
     }
 
     await row.destroy();
