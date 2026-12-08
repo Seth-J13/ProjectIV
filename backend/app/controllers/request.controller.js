@@ -341,7 +341,13 @@ exports.findVehicles = async (_req, res) => {
 
 exports.findDrivers = async (_req, res) => {
   try {
-    const drivers = await db.driver.findAll({ order: [["driver_id", "ASC"]] });
+    const drivers = await db.driver.findAll({
+      where: {
+        license_status: "active",
+        availability: { [Op.in]: ["available", "on call"] },
+      },
+      order: [["driver_id", "ASC"]],
+    });
     return res.send(
       drivers.map((driver) => ({
         driverId: driver.driver_id,

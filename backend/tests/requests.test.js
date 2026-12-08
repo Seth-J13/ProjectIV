@@ -102,6 +102,47 @@ describe("Feature 8 — Request Management", () => {
       user = await authHeader("worker", "requester");
     });
 
+    it("Driver choices omit ineligible drivers", async () => {
+      await db.driver.bulkCreate([
+        {
+          driver_id: 4,
+          name: "On Call Pat",
+          license_status: "active",
+          license_exp_date: "08/2028",
+          availability: "on call",
+        },
+        {
+          driver_id: 5,
+          name: "Suspended Sam",
+          license_status: "suspended",
+          license_exp_date: "08/2028",
+          availability: "available",
+        },
+        {
+          driver_id: 6,
+          name: "Expired Eli",
+          license_status: "expired",
+          license_exp_date: "08/2020",
+          availability: "available",
+        },
+        {
+          driver_id: 7,
+          name: "Off Duty",
+          license_status: "active",
+          license_exp_date: "08/2028",
+          availability: "not available",
+        },
+      ]);
+
+      const response = await request(app).get("/api/driver-choices").set(user);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([
+        { driverId: 3, name: "Jane Doe" },
+        { driverId: 4, name: "On Call Pat" },
+      ]);
+    });
+
     it("User creates a trip request", async () => {
       const response = await request(app).post(REQUESTS_PATH).set(user).send({
         ...tripBody,
