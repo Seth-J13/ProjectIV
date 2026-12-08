@@ -44,7 +44,7 @@ Flat JSON responses (no `{ success, data }` envelope). Errors are `{ "message": 
 | `POST` | `/api/vehicle-logs/:id/owners` | Yes (owner or `admin`) | Add an owner to a vehicle service log | Feature 10 |
 | `DELETE` | `/api/vehicle-logs/:id/owners/:userId` | Yes (owner or `admin`) | Remove one owner. The log fields stay the same | Feature 10 |
 | `GET` | `/api/vehicle-choices` | Yes | Vehicle choices for a request: `vehicleId`, `license`, `make`, `model`, plus `year`, `available`, and `inUse` (`true` while a request for the vehicle is in use now) for the Landing lists | Feature 8, Feature 12 |
-| `GET` | `/api/driver-choices` | Yes | Driver choices: `driverId`, `name` | Feature 8 |
+| `GET` | `/api/driver-choices` | Yes | Driver choices for a request: `driverId`, `name`. Only drivers with `license_status` `active` and `availability` `available` or `on call` | Feature 8 |
 | `GET` | `/api/destination-choices` | Yes | Destination choices: `destId`, `name` | Feature 8 |
 | `GET` | `/api/requests` | Yes | The caller's requests. An admin receives every request. A `maintenance` user also receives every `maintenance` request | Feature 8, Feature 12 |
 | `GET` | `/api/requests/:requestId` | Yes | One accessible request, or `404` | Feature 8 |
