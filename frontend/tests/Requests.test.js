@@ -21,7 +21,12 @@ vi.mock("../src/services/services.js", () => ({
 }));
 
 const vehicle = { vehicleId: 12, license: "ABC-1234", make: "Ford", model: "Transit" };
-const driver = { driverId: 3, name: "Jane Doe" };
+const driver = {
+  driverId: 3,
+  name: "Jane Doe",
+  license_status: "active",
+  availability: "available",
+};
 const destination = { destId: 7, name: "State Capitol" };
 let driverChoices = [driver];
 
@@ -278,12 +283,15 @@ describe("Feature 8 — Request Management", () => {
 
       const driverInput = inputByLabel(/driver/i);
       expect(driverInput).toBeTruthy();
+      driverInput.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      driverInput.closest(".v-input")?.click();
       driverInput.click();
       await flushPromises();
 
-      const options = [...driverInput.closest(".v-input").querySelectorAll("[role='option']")].map((element) =>
-        element.textContent.trim()
-      );
+      const catalog = ["Jane Doe", "On Call Pat", "Suspended Sam", "Expired Eli", "Off Duty"];
+      const options = [...document.querySelectorAll(".v-list-item, [role='option']")]
+        .map((element) => element.textContent.replace(/\s+/g, " ").trim())
+        .filter((text) => catalog.includes(text));
 
       expect(options).toEqual(["Jane Doe", "On Call Pat"]);
       expect(options).not.toContain("Suspended Sam");
